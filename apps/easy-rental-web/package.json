@@ -10,6 +10,7 @@
     "clean": "rm -rf .next node_modules .turbo"
   },
   "dependencies": {
+    "@pwa-easy-rental/shared-maps": "*",
     "@pwa-easy-rental/shared-services": "*",
     "@pwa-easy-rental/shared-ui": "*",
     "lucide-react": "^0.556.0",

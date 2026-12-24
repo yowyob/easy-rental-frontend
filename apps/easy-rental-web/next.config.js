@@ -56,6 +56,7 @@ const nextConfig = {
   transpilePackages: [
     '@pwa-easy-rental/shared-ui',
     '@pwa-easy-rental/shared-services',
+    '@pwa-easy-rental/shared-maps',
   ],
   images: {
     remotePatterns: [
