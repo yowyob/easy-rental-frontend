@@ -1,0 +1,15 @@
+# Chaîne de déploiement yowyob : chaque poussée sur main construit l'image et la déploie
+# sur le serveur de développement (rental.yowyob.com). La production n'est jamais automatique.
+include:
+  - project: 'stsafack/yowyob-deploy-agent'
+    ref: main
+    file: '/ci/modele-service.yml'
+
+variables:
+  SERVICE: easy-rental-frontend
+  DOSSIER_DEV: /home/gi/easy-rental-front
+  CONTENEUR: easy-rental-web
+  SONDE_DEV: https://rental.yowyob.com/
+  SERVICE_COMPOSE: easy-rental-web
+  FICHIER_DOCKER: apps/easy-rental-web/Dockerfile
+  PUBLICATION: "non"

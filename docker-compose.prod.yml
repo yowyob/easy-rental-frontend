@@ -1,53 +1,40 @@
-# Production stack — single frontend + backend (adjust secrets via .env)
+# ==============================================================
+# Easy Rental — front Next.js, sur l'infrastructure partagée yowyob (réseau « yowyob »).
+# Les appels /api-rental, /uploads et /api/media sont relayés par Next vers le conteneur
+# « easy-rental-backend » (adresse figée au build, voir apps/easy-rental-web/next.config.js).
+# APP_IMAGE est écrite par le pipeline (stsafack/yowyob-deploy-agent) ; DOMAINE est dans .env.
+# ==============================================================
 services:
-  easyrental-web:
-    build:
-      context: .
-      dockerfile: apps/easy-rental-web/Dockerfile
-    ports:
-      - "3000:3000"
-    environment:
-      API_URL: http://easyrental-api:8081
-    depends_on:
-      easyrental-api:
-        condition: service_started
 
-  easyrental-api:
-    image: easyrental-api:prod
-    build:
-      context: ../easy-rental-backend
-      dockerfile: Dockerfile
-    ports:
-      - "8081:8081"
+  easy-rental-web:
+    image: "${APP_IMAGE:?APP_IMAGE requis (écrite par le pipeline)}"
+    container_name: easy-rental-web
+    pull_policy: never
+    restart: unless-stopped
+    env_file: [.env]
     environment:
-      SPRING_PROFILES_ACTIVE: prod
-      JWT_SECRET: ${JWT_SECRET}
-      KERNEL_CLIENT_ID: ${KERNEL_CLIENT_ID}
-      KERNEL_API_KEY: ${KERNEL_API_KEY}
-      KERNEL_TENANT_ID: ${KERNEL_TENANT_ID}
-      KERNEL_BASE_URL: ${KERNEL_BASE_URL:-https://kernel-core-dev.yowyob.com/kernel-api}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+      NODE_ENV: "production"
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    mem_limit: 512m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+    labels:
+      - "traefik.enable=true"
+      # Tout le domaine, sauf /api-rental que le backend prend avec une priorité de 100.
+      - "traefik.http.routers.easy-rental-web.rule=Host(`${DOMAINE:?}`)"
+      - "traefik.http.routers.easy-rental-web.priority=1"
+      - "traefik.http.routers.easy-rental-web.entrypoints=websecure"
+      - "traefik.http.routers.easy-rental-web.tls.certresolver=letsencrypt"
+      - "traefik.http.services.easy-rental-web.loadbalancer.server.port=3000"
+      - "traefik.docker.network=yowyob"
+    networks:
+      - yowyob
 
-  postgres:
-    image: postgis/postgis:16-3.4
-    environment:
-      POSTGRES_DB: easyrental
-      POSTGRES_USER: easyrental
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-easyrental}
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U easyrental"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  redis:
-    image: redis:7-alpine
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+networks:
+  yowyob:
+    external: true
+    name: yowyob
