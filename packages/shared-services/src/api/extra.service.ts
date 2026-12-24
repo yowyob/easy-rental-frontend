@@ -11,7 +11,9 @@ export type CreatePlanPayload = {
   maxDrivers?: number;
   maxAgencies?: number;
   maxUsers?: number;
+  /** @deprecated Option contrôlée nulle part, ignorée par le backend (non envoyée). */
   hasGeofencing?: boolean;
+  /** @deprecated Option contrôlée nulle part, ignorée par le backend (non envoyée). */
   hasChat?: boolean;
   targetType?: PlanTargetType;
 };

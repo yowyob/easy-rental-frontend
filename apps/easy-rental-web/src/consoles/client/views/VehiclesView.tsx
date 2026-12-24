@@ -134,7 +134,7 @@ export const VehiclesView = ({ initialFilters, onSelectVehicle, onBack }: any) =
                       <DetailItem icon={<Settings size={12}/>} value={v.transmission?.substring(0,3)} />
                     </div>
                     <div className="flex justify-between items-center mt-auto pt-2">
-                      <p className="text-lg font-black text-[#0528d6] italic">{v.pricing?.pricePerDay?.toLocaleString()} XAF <span className="text-xs font-bold text-slate-400">/ jour</span></p>
+                      <p className="text-lg font-black text-[#0528d6] italic">{v.pricing?.pricePerDay?.toLocaleString()} FCFA <span className="text-xs font-bold text-slate-400">/ jour</span></p>
                       <button className="size-11 bg-[#0528d6] text-white rounded-2xl flex items-center justify-center shadow-lg shadow-blue-600/30"><ArrowRight size={18} /></button>
                     </div>
                   </div>

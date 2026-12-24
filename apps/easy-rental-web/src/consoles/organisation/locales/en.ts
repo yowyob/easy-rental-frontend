@@ -1,4 +1,6 @@
 export const en = {
+  /** Language of this file: used by shared labels (vehicleStatusLabel). */
+  lang: 'EN' as const,
   nav: { 
     install: "Install App", 
     backHome: "Global Home", 
@@ -47,6 +49,7 @@ export const en = {
     step2Sub: "Location & HQ",
     step3Title: "Legal",
     step3Sub: "Compliance & Time",
+    localProfileNotice: "Your Yowyob organization \"{name}\" was created by the sign-up assistant. Complete its local profile here (logo, address, RCCM, NIU…): every field is optional and can be changed later.",
     form: {
       who: "Who are you?",
       whoSub: "Define your network's brand image",
@@ -96,7 +99,8 @@ export const en = {
     status: "Network Live",
     logout: "Logout",
     install: "Install App",
-    profile: "Profile"
+    profile: "Profile",
+    orgSettings: "Organization settings"
   },
   dashboard: {
     agencies: "Agencies",
@@ -119,11 +123,21 @@ export const en = {
     marketShare: "Market share"
   },
   views: {
+    PROFILE: "Profile",
     DASHBOARD: "Dashboard",
     AGENCIES: "Network Agencies",
     ROLES: "Positions & Permissions",
     STAFF: "Staff Management",
-    SUBSCRIPTION: "Subscription & Billing"
+    SUBSCRIPTION: "Subscription & Billing",
+    SETTINGS: "Organization settings",
+    VEHICLES: "Vehicles",
+    CATEGORIES: "Categories",
+    DRIVERS: "Drivers",
+    RENTALS: "Rentals",
+    RESERVATIONS: "Reservations",
+    TRANSACTIONS: "Transactions",
+    NOTIFICATIONS: "Notifications",
+    UPGRADE: "Change plan"
   },
   subscription: {
     licenceStatus: "License Status",
@@ -133,7 +147,7 @@ export const en = {
     availablePlans: "Available plans",
     plansSubtitle: "Optimize your network infrastructure",
     dangerZone: "Danger zone",
-    dangerDesc: "Switching to the FREE plan will disable premium features (Chat, Geofencing) and could block new agency creation.",
+    dangerDesc: "Switching to the FREE plan lowers your quotas (agencies, vehicles, drivers, users) and could block new agency creation.",
     confirmFree: "Do you really want to switch to the free plan? Some features will be limited.",
     alertFreeSuccess: "Return to FREE plan completed.",
     alertUpgradeSuccess: "Congratulations! You have upgraded to",
@@ -176,8 +190,7 @@ export const en = {
       agencies: "Agencies",
       vehicles: "Vehicles",
       drivers: "Drivers",
-      geofencing: "Geofencing",
-      chat: "Chat Support"
+      users: "Users"
     }
   },
   roles: {
@@ -322,8 +335,11 @@ export const en = {
       phonePlaceholder: "e.g., 699...",
       address: "Postal Address / Street",
       addressPlaceholder: "e.g., Street 1.254, opposite Bakery",
-      email: "Agency Email",
+      email: "Agency email (optional)",
       emailPlaceholder: "agency@easy-rental.com",
+      emailHint: "If left empty, the organization email is shown to customers.",
+      logoLabel: "Agency logo (optional)",
+      logoFallbackHint: "Without an agency logo, the organization logo is shown.",
       deposit: "Deposit (%)",
       hours24: "Open 24/7",
       cancel: "Cancel",
@@ -492,7 +508,7 @@ export const en = {
     brand: "Brand",
     model: "Model",
     licencePlate: "License Plate",
-    vin: "VIN (Chassis)",
+    vin: "VIN (Chassis, optional)",
     vinPlaceholder: "17 characters",
     color: "Color",
     year: "Production Year",
@@ -545,6 +561,49 @@ export const en = {
     addBtn: "New category",
     deleteConfirm: "Delete this category? Associated vehicles will need to be reassigned."
   },
+  rentalAuthorization: {
+    stepTitle: "Authorize Rental",
+    stepSubtitle: "Consent on your Yowyob account",
+    wizardTitle: "Authorize Rental",
+    intro: "To manage your vehicles, agencies and customers, Rental needs your consent on your Yowyob account. You can withdraw it at any time in Settings.",
+    permissionsLegend: "What Rental will be able to do for your company",
+    permissions: {
+      "resources:write": "Manage your vehicles",
+      "organizations:read": "Read the company and agency details",
+      "organizations:write": "Edit the company details and create agencies",
+      "third-parties:read": "See your customers",
+      "third-parties:write": "Register your customers"
+    },
+    noneSelected: "Select at least one permission to authorize Rental.",
+    partialWarning: "Without all these permissions, some Rental features will not work.",
+    grant: "Authorize Rental",
+    granting: "Authorizing…",
+    later: "Later",
+    checking: "Checking Rental's access…",
+    cardTitle: "Rental's access to your Yowyob company",
+    cardIntro: "Rental acts for your company on Yowyob (vehicles, agencies, customers) only with your consent. You can withdraw it at any time.",
+    statusLabel: "Status",
+    statusGranted: "Authorized on {date}",
+    statusGrantedNoDate: "Authorized",
+    statusRevoked: "Access withdrawn",
+    statusNever: "Never authorized",
+    revokedWarning: "Rental can no longer act for your company: authorize it again.",
+    neverWarning: "Rental cannot act for your company yet: authorize it to manage your vehicles, agencies and customers.",
+    grantedPermissions: "Granted permissions",
+    missingPermissions: "Permissions not granted",
+    noPermissions: "None",
+    revoke: "Withdraw access",
+    revoking: "Withdrawing…",
+    revokeConfirm: "Withdraw Rental's access to your Yowyob company? Rental will no longer be able to manage your vehicles, agencies and customers until you authorize it again.",
+    grantSuccess: "Rental is authorized to act for your company.",
+    revokeSuccess: "Rental's access to your company has been withdrawn.",
+    notLinked: "Your organization is not linked to a Yowyob company yet: there is nothing to authorize for now.",
+    loadError: "Could not load Rental's access status.",
+    retry: "Try again",
+    bannerNever: "Rental is not yet authorized to manage your vehicles, agencies and customers on Yowyob. Give your consent to get started.",
+    bannerRevoked: "You withdrew Rental's access to your Yowyob company: your vehicles, agencies and customers can no longer be managed. Authorize it again.",
+    viewDetails: "View details"
+  },
   common: {
     save: "Save",
     cancel: "Cancel",
@@ -558,7 +617,7 @@ export const en = {
     error: "An error occurred",
     back: "Back",
     next: "Next",
-    currency: "XAF",
+    currency: "FCFA",
     finish: "Finish",
     status: "Status",
     search: "Search...",

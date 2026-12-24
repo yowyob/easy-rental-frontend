@@ -6,6 +6,7 @@ import {
   Copy, CheckCircle2, MapPin, Phone, ShieldCheck, Info, Clock, Tag
 } from 'lucide-react';
 import { transactionService } from '@shared-services/api';
+import { phoneHref } from '@pwa-easy-rental/shared-services';
 
 export const TransactionCard = ({ tx }: { tx: any }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -71,7 +72,7 @@ export const TransactionCard = ({ tx }: { tx: any }) => {
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className={`text-base font-black italic ${isCredit ? 'text-emerald-600' : 'text-rose-600'}`}>
-              {isCredit ? '+' : '-'}{tx.amount.toLocaleString()} <span className="text-[10px] not-italic">XAF</span>
+              {isCredit ? '+' : '-'}{tx.amount.toLocaleString()} <span className="text-[10px] not-italic">FCFA</span>
             </p>
             <span className="text-[9px] font-bold text-slate-400 tracking-widest">{tx.status}</span>
           </div>
@@ -167,7 +168,7 @@ export const TransactionCard = ({ tx }: { tx: any }) => {
                         <p className="text-[9px] font-bold text-slate-400 ">Client</p>
                         <p className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                           {details.rentalDetails?.rental?.clientName || "N/A"}
-                          <a href={`tel:${details.rentalDetails?.rental?.clientPhone}`} className="text-blue-500"><Phone size={12}/></a>
+                          <a href={phoneHref(details.rentalDetails?.rental?.clientPhone)} className="text-blue-500"><Phone size={12}/></a>
                         </p>
                       </div>
                       {details.rentalDetails?.driver && (

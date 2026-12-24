@@ -12,7 +12,7 @@ export const VehicleSpecs = ({ vehicle }: any) => (
       <div className="grid grid-cols-2 gap-6">
         <DataBox label="Transmission" value={vehicle.transmission} />
         <DataBox label="Kilométrage" value={`${vehicle.kilometrage} km`} />
-        <DataBox label="Production" value={new Date(vehicle.yearProduction).getFullYear()} />
+        <DataBox label="Production" value={vehicle.yearProduction ? new Date(vehicle.yearProduction).getFullYear() : '—'} />
         <DataBox label="Capacité" value={`${vehicle.places} places`} />
       </div>
     </div>
@@ -25,7 +25,7 @@ export const VehicleSpecs = ({ vehicle }: any) => (
         <FeatureItem label="Climatisation" active={vehicle.functionalities?.air_condition} />
         <FeatureItem label="Système GPS" active={vehicle.functionalities?.gps} />
         <FeatureItem label="Bluetooth" active={vehicle.functionalities?.bluetooth} />
-        <FeatureItem label="Confort route" active={vehicle.functionalities?.seat_belt} />
+        <FeatureItem label="Siège enfant" active={vehicle.functionalities?.child_seat} />
       </div>
     </div>
   </div>
@@ -33,7 +33,7 @@ export const VehicleSpecs = ({ vehicle }: any) => (
 
 const DataBox = ({ label, value }: any) => (
   <div className="space-y-1">
-    <p className="text-[9px] font-bold text-slate-300  tracking-widest italic">{label}</p>
+    <p className="text-xs font-bold text-slate-300  tracking-widest italic">{label}</p>
     <p className="text-sm font-black text-slate-700 dark:text-white italic  tracking-tight">{value || '---'}</p>
   </div>
 );

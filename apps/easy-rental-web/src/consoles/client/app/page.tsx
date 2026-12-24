@@ -12,6 +12,7 @@ import { AuthView } from '../views/AuthView';
 import { HomeView } from '../views/HomeView';
 import { CatalogView } from '../views/CatalogView';
 import { VehicleDetailsView } from '../views/VehicleDetailsView';
+import { CLIENT_PROFILE_CHANGED_EVENT } from '../views/booking/BookingWizardModal';
 import { MyBookingsView } from '../views/MyBookingsView';
 import { ProfileView } from '../views/ProfileView';
 import { NotificationsView } from '../views/NotificationsView';
@@ -54,6 +55,13 @@ export default function ClientDashboard() {
       setIsLoading(false);
     }
   },[]);
+
+  // Profil modifié ailleurs (ex. téléphone mémorisé à la première réservation) : recharger.
+  useEffect(() => {
+    const onProfileChanged = () => { fetchProfile(); };
+    window.addEventListener(CLIENT_PROFILE_CHANGED_EVENT, onProfileChanged);
+    return () => window.removeEventListener(CLIENT_PROFILE_CHANGED_EVENT, onProfileChanged);
+  }, [fetchProfile]);
 
   useEffect(() => {
     const handlePrompt = (e: any) => { e.preventDefault(); setDeferredPrompt(e); };
@@ -223,7 +231,7 @@ export default function ClientDashboard() {
           <main className="flex-1 w-full px-4 md:px-8 py-6">
             {currentView === 'HOME' && <HomeView lang={lang} onSearch={() => setCurrentView('CATALOG')} setViewAll={() => setCurrentView('CATALOG')} onSelectVehicle={(id: string) => { setSelectedVehicleId(id); setCurrentView('DETAILS'); }} />}
             {currentView === 'CATALOG' && <CatalogView lang={lang} userData={userData} />}
-            {currentView === 'DETAILS' && selectedVehicleId && <VehicleDetailsView vehicleId={selectedVehicleId} isAuth={isAuth} onBack={() => setCurrentView('CATALOG')} onAuthRequired={() => setCurrentView('AUTH')} onStartBooking={() => setCurrentView('CATALOG')} />}
+            {currentView === 'DETAILS' && selectedVehicleId && <VehicleDetailsView vehicleId={selectedVehicleId} userData={userData} isAuth={isAuth} onBack={() => setCurrentView('CATALOG')} onAuthRequired={() => setCurrentView('AUTH')} onStartBooking={() => setCurrentView('CATALOG')} />}
             {currentView === 'MY_BOOKINGS' && <MyBookingsView lang={lang} userData={userData} onNavigateToCatalog={() => setCurrentView('CATALOG')} />}
             {currentView === 'MY_RESERVATIONS' && <MyReservationsView lang={lang} userData={userData} onNavigateToCatalog={() => setCurrentView('CATALOG')} />}
             {currentView === 'LOYALTY' && <LoyaltyView userData={userData} lang={lang} />}

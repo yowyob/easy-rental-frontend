@@ -14,7 +14,7 @@ export const VehicleBookingCard = ({ vehicle, pricing, isAuth, onAuthRequired, o
       <div className="p-6 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border border-slate-100 dark:border-slate-800">
         <p className="text-[9px] font-black text-slate-400  mb-1 tracking-widest italic">Coût journalier</p>
         <div className="flex items-baseline gap-2">
-          <p className="text-3xl font-black text-[#0528d6] italic">{pricing?.pricePerDay?.toLocaleString()} XAF</p>
+          <p className="text-3xl font-black text-[#0528d6] italic">{pricing?.pricePerDay?.toLocaleString()} FCFA</p>
           <p className="text-[10px] font-bold text-slate-400  italic">/ Jour</p>
         </div>
       </div>

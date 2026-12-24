@@ -15,6 +15,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { resolveMediaDisplayUrl } from "@pwa-easy-rental/shared-services";
+import { formatPhone, phoneHref } from '@pwa-easy-rental/shared-services';
 
 const VEHICLE_FALLBACK = "/client/vehicle-placeholder.svg";
 
@@ -149,12 +150,6 @@ const ReservationDetail = ({ data, onClose, onCancel, cancelling }: any) => {
             </div>
           </div>
         )}
-        {vehicle?.vinNumber && (
-          <div className="px-6 pb-4">
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">VIN</p>
-            <p className="text-xs font-black text-slate-900 mt-1">{vehicle.vinNumber}</p>
-          </div>
-        )}
       </div>
 
       <div className="p-8 space-y-10">
@@ -177,7 +172,7 @@ const ReservationDetail = ({ data, onClose, onCancel, cancelling }: any) => {
               </p>
               <p className="text-3xl font-black italic">
                 {(hasPaidOnline ? remaining : estimatedDeposit).toLocaleString('fr-FR')}{' '}
-                <span className="text-xs italic opacity-50">XAF</span>
+                <span className="text-xs italic opacity-50">FCFA</span>
               </p>
               {!hasPaidOnline && (
                 <p className="text-[10px] text-white/50 mt-2">
@@ -231,7 +226,7 @@ const ReservationDetail = ({ data, onClose, onCancel, cancelling }: any) => {
                 </p>
                 <div className="flex gap-2">
                   {agency.phone && (
-                    <a href={`tel:${agency.phone}`} className="p-3 bg-white rounded-xl border border-slate-200 text-slate-600 hover:text-blue-600" title="Appeler">
+                    <a href={phoneHref(agency.phone)} className="p-3 bg-white rounded-xl border border-slate-200 text-slate-600 hover:text-blue-600" title="Appeler">
                       <Phone size={16} />
                     </a>
                   )}
@@ -260,7 +255,7 @@ const ReservationDetail = ({ data, onClose, onCancel, cancelling }: any) => {
                 <p className="text-sm font-black text-slate-900 leading-none mb-1">
                   {rental?.clientName || 'Client'}
                 </p>
-                <p className="text-[10px] text-slate-500 font-bold">{rental?.clientPhone}</p>
+                <p className="text-[10px] text-slate-500 font-bold">{formatPhone(rental?.clientPhone)}</p>
               </div>
             </div>
           </div>
@@ -280,7 +275,7 @@ const ReservationDetail = ({ data, onClose, onCancel, cancelling }: any) => {
                 </div>
                 <div>
                   <p className="text-sm font-black text-slate-900 leading-none mb-1">{driver?.firstname} {driver?.lastname}</p>
-                  <p className="text-[10px] text-slate-500 font-bold italic flex gap-2"> <Phone size={12} />Tel: {driver?.tel}</p>
+                  <p className="text-[10px] text-slate-500 font-bold italic flex gap-2"> <Phone size={12} />Tel: {formatPhone(driver?.tel)}</p>
                 </div>
               </div>
             </div>

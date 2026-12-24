@@ -9,7 +9,12 @@ import { BookingFormModal } from './bookings/BookingFormModal';
 import { RentalDetailsModal } from './rentals/RentalDetailsModal';
 import { hasPermission } from '../utils/permissions';
 
-export const RentalsView = ({ userData, t, staffPermissions }: { userData: any, t: any, staffPermissions: any }) => {
+export const RentalsView = ({
+  userData,
+  t,
+  staffPermissions,
+  isDriverBookingRequired = false,
+}: { userData: any, t: any, staffPermissions: any, isDriverBookingRequired?: boolean }) => {
   const [rentals, setRentals] = useState<any[]>([]);
   const [orgInfo, setOrgInfo] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -117,7 +122,7 @@ export const RentalsView = ({ userData, t, staffPermissions }: { userData: any, 
           t={t} 
           vehicles={resources.vehicles} 
           agencyId={userData.agencyId}
-          isDriverRequired={true} 
+          isDriverRequired={isDriverBookingRequired}
           onClose={() => setActiveModal(null)} 
           onSubmit={handleCreateLocation} 
           loading={actionLoading}

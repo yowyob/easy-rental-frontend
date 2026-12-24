@@ -2,7 +2,9 @@
 'use client';
 import React, { useMemo, useState } from 'react';
 import { X, Loader2, User, Phone, Shield, FileText, DollarSign, Camera, Upload } from 'lucide-react';
-import { normalizeCmPhone, isValidCmMobile } from '@pwa-easy-rental/shared-services';
+import {
+  PHONE_HINTS, PHONE_PLACEHOLDER, cleanPhoneInput, formatPhone, normalizePhone, validatePhone,
+} from '@pwa-easy-rental/shared-services';
 import { DocumentUploadZone } from '@pwa-easy-rental/shared-ui';
 import { Portal } from '../../components/Portal';
 
@@ -12,7 +14,7 @@ export const DriverFormModal = ({ editingDriver, onSubmit, onClose, modalLoading
   const [form, setForm] = useState({
     firstname: editingDriver?.firstname || '',
     lastname: editingDriver?.lastname || '',
-    tel: editingDriver?.tel || '',
+    tel: formatPhone(editingDriver?.tel),
     age: editingDriver?.age || '',
     gender: editingDriver?.gender ?? 0,
     cniNumber: editingDriver?.cniNumber || '',
@@ -35,18 +37,24 @@ export const DriverFormModal = ({ editingDriver, onSubmit, onClose, modalLoading
     return editingDriver?.profilUrl || '';
   }, [files.profil, editingDriver?.profilUrl]);
 
-  const phoneValid = !form.tel || isValidCmMobile(form.tel);
+  // Téléphone chauffeur : camerounais ou étranger. Une ancienne valeur non modifiée ne bloque pas.
+  const initialTel = useMemo(() => formatPhone(editingDriver?.tel), [editingDriver?.tel]);
+  const telUnchanged = isEdit && form.tel === initialTel;
+  const phoneError = telUnchanged ? null : validatePhone(form.tel, 'ANY');
+  // Champ vide : l'attribut `required` du champ bloque déjà l'envoi avec le message du navigateur.
+  const phoneValid = phoneError === null || form.tel === '';
 
   const handleLocalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phoneValid) return;
+    if (phoneError) return;
     const formData = new FormData();
     Object.entries(form).forEach(([k, v]) => {
       // En édition on n'envoie que les champs de prix modifiés (backend ignore pricing ici, endpoint dédié)
       if (isEdit && (k === 'pricePerHour' || k === 'pricePerDay' || k === 'pricePerMonth')) return;
       if (v !== '' && v !== null && v !== undefined) formData.append(k, v.toString());
     });
-    if (form.tel) formData.set('tel', normalizeCmPhone(form.tel));
+    if (telUnchanged) formData.delete('tel');
+    else formData.set('tel', normalizePhone(form.tel, 'ANY') ?? form.tel);
     if (!isEdit) {
       if (form.pricePerHour !== '') formData.append('pricePerHour', form.pricePerHour.toString());
       if (form.pricePerDay !== '') formData.append('pricePerDay', form.pricePerDay.toString());
@@ -131,11 +139,13 @@ export const DriverFormModal = ({ editingDriver, onSubmit, onClose, modalLoading
                 label={t.agencies.modal.phone}
                 type="tel"
                 value={form.tel}
-                onChange={(v: string) => setForm({ ...form, tel: normalizeCmPhone(v) })}
+                onChange={(v: string) => setForm({ ...form, tel: cleanPhoneInput(v) })}
                 required
                 icon={<Phone size={14} />}
-                maxLength={9}
-                hint={!phoneValid ? t.booking?.needPhone : undefined}
+                inputMode="tel"
+                placeholder={PHONE_PLACEHOLDER}
+                help={PHONE_HINTS.ANY}
+                hint={form.tel ? phoneError ?? undefined : undefined}
               />
               <Input label={t.driverForm.cniNumber} value={form.cniNumber} onChange={(v: string) => setForm({ ...form, cniNumber: v.toUpperCase() })} required icon={<Shield size={14} />} />
               <Input label={t.driverForm.licenseNumber} value={form.licenseNumber} onChange={(v: string) => setForm({ ...form, licenseNumber: v.toUpperCase() })} required icon={<FileText size={14} />} />
@@ -229,7 +239,9 @@ export const DriverFormModal = ({ editingDriver, onSubmit, onClose, modalLoading
   );
 };
 
-const Input = ({ label, value, onChange, type = 'text', required = false, icon, maxLength, hint, inputMode }: any) => (
+const Input = ({
+  label, value, onChange, type = 'text', required = false, icon, maxLength, hint, help, inputMode, placeholder,
+}: any) => (
   <div className="space-y-1.5 w-full">
     <label className="text-[10px] font-black text-slate-400 uppercase italic ml-1 tracking-widest">{label}</label>
     <div className="relative group">
@@ -240,10 +252,15 @@ const Input = ({ label, value, onChange, type = 'text', required = false, icon, 
         value={value}
         maxLength={maxLength}
         inputMode={inputMode}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         className={`w-full ${icon ? 'pl-11' : 'px-4'} p-3 bg-slate-50 dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 rounded-xl font-bold text-xs outline-none focus:border-[#0528d6] dark:text-white`}
       />
     </div>
-    {hint && <p className="text-[9px] font-bold text-red-500 ml-1">{hint}</p>}
+    {hint ? (
+      <p className="text-[9px] font-bold text-red-500 ml-1">{hint}</p>
+    ) : (
+      help && <p className="text-[9px] font-bold text-slate-400 ml-1">{help}</p>
+    )}
   </div>
 );

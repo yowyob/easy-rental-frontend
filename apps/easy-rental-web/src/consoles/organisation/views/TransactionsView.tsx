@@ -45,8 +45,8 @@ export const TransactionsView = ({ orgData , t }: { orgData: any, t: any }) => {
     <div className="space-y-8 animate-in fade-in duration-500 pb-10">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard label={t.transactions.statTotal} value={transactions.length} icon={<Banknote />} />
-        <StatCard label={t.transactions.statIncome} value={`${totalIncome.toLocaleString()} XAF`} icon={<ArrowUpRight className="text-green-500"/>} />
-        <StatCard label={t.transactions.statExpense} value={`${totalExpense.toLocaleString()} XAF`} icon={<ArrowDownRight className="text-red-500" />} />
+        <StatCard label={t.transactions.statIncome} value={`${totalIncome.toLocaleString()} FCFA`} icon={<ArrowUpRight className="text-green-500"/>} />
+        <StatCard label={t.transactions.statExpense} value={`${totalExpense.toLocaleString()} FCFA`} icon={<ArrowDownRight className="text-red-500" />} />
       </div>
 
       <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white dark:bg-[#1a1d2d] p-4 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -98,7 +98,7 @@ export const TransactionsView = ({ orgData , t }: { orgData: any, t: any }) => {
                   </div>
                   <div className="text-right shrink-0 ml-4">
                     <p className={`text-lg font-black italic tracking-tighter ${isIncome ? 'text-green-500' : 'text-red-500'}`}>
-                      {isIncome ? '+' : '-'}{absAmount.toLocaleString()} XAF
+                      {isIncome ? '+' : '-'}{absAmount.toLocaleString()} FCFA
                     </p>
                     <p className={`text-[8px] font-black  tracking-widest mt-1 ${tx.status === 'COMPLETED' || tx.status === 'ACTIVE' || tx.status === 'SUCCESS' ? 'text-green-600' : 'text-red-600'}`}>{tx.status}</p>
                   </div>

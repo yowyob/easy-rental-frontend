@@ -53,8 +53,8 @@ export const DashboardView = ({ orgData, t }: any) => {
         <KpiCard label={t.dashboard.drivers} value={summary.totalDrivers} icon={<Users />} />
         <KpiCard label={t.dashboard.totalStaff} value={summary.totalStaff} icon={<UserCheck className="text-orange-500" />} />
         
-        <KpiCard label={t.dashboard.globalRevenue} value={`${summary.totalRevenue?.toLocaleString()} XAF`} icon={<Wallet className="text-green-500" />} highlight />
-        <KpiCard label={t.dashboard.monthlyRevenue} value={`${summary.monthlyRevenue?.toLocaleString()} XAF`} icon={<BarChart3 />} />
+        <KpiCard label={t.dashboard.globalRevenue} value={`${summary.totalRevenue?.toLocaleString()} FCFA`} icon={<Wallet className="text-green-500" />} highlight />
+        <KpiCard label={t.dashboard.monthlyRevenue} value={`${summary.monthlyRevenue?.toLocaleString()} FCFA`} icon={<BarChart3 />} />
         <KpiCard label={t.dashboard.totalRentals} value={summary.totalRentals} growth={`${summary.totalReservations} ${t.dashboard.reservationsCount}`} icon={<Zap />} />
         <KpiCard label={t.dashboard.activeRentals} value={summary.activeRentals} icon={<Activity className="text-blue-500" />} highlight />
       </div>
@@ -68,7 +68,7 @@ export const DashboardView = ({ orgData, t }: any) => {
             values={revenueEvolution.values ?? []}
             labels={revenueEvolution.labels ?? []}
             color="#0528d6"
-            unit="XAF"
+            unit="FCFA"
             emptyLabel={t.dashboard?.noData ?? 'Aucune donnée pour le moment.'}
           />
           <div className="flex justify-between mt-3 text-[8px] font-black text-slate-400 italic">
@@ -139,7 +139,7 @@ export const DashboardView = ({ orgData, t }: any) => {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-black text-[#0528d6]">{agency.revenue?.toLocaleString()} XAF</p>
+                    <p className="text-lg font-black text-[#0528d6]">{agency.revenue?.toLocaleString()} FCFA</p>
                     <div className="flex items-center justify-end gap-1 text-[8px] font-black text-green-500 uppercase italic"><ArrowUpRight size={10}/> {t.dashboard.marketShare}</div>
                   </div>
                 </div>

@@ -28,8 +28,9 @@ import {
   CalendarRange,
   ChevronRight,
   Gauge,
+  Baby,
 } from 'lucide-react';
-import { vehicleService, agencyService, orgService, formatXaf, vehicleStatusLabel } from '@pwa-easy-rental/shared-services';
+import { vehicleService, agencyService, orgService, formatXaf, vehicleStatusLabel, formatPhone } from '@pwa-easy-rental/shared-services';
 import { BookingWizardModal } from './booking/BookingWizardModal';
 import MyCalendar from '@/consoles/client/components/MyCalendar';
 
@@ -109,11 +110,16 @@ export const VehicleDetailsView = ({ vehicleId, onBack, userData, lang = 'FR' }:
             <span className="absolute top-4 left-4 px-3 py-1 bg-white/95 dark:bg-slate-900/95 rounded-lg text-xs font-bold text-[#0528d6]">
               {vehicleStatusLabel(vehicle.statut, lang)}
             </span>
-            {rating != null && (
+            {/* Sans avis, « 0.0 » laisserait croire à une mauvaise note : on affiche « Nouveau ». */}
+            {rating != null && (reviews?.length ?? 0) > 0 ? (
               <span className="absolute top-4 right-4 px-3 py-1.5 bg-white/95 dark:bg-slate-900/95 rounded-lg flex items-center gap-1.5 text-sm font-bold">
                 <Star size={14} className="text-orange-500 fill-orange-500" />
                 {Number(rating).toFixed(1)}
                 <span className="text-xs font-medium text-slate-500">({reviews?.length ?? 0})</span>
+              </span>
+            ) : (
+              <span className="absolute top-4 right-4 px-3 py-1.5 bg-white/95 dark:bg-slate-900/95 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300">
+                {lang === 'EN' ? 'New' : 'Nouveau'}
               </span>
             )}
           </div>
@@ -149,7 +155,7 @@ export const VehicleDetailsView = ({ vehicleId, onBack, userData, lang = 'FR' }:
               <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-slate-500">
                 <span className="flex items-center gap-1"><Store size={12} /> {agency?.name}</span>
                 <span className="flex items-center gap-1"><MapPin size={12} /> {agency?.city}</span>
-                {agency?.phone && <span className="flex items-center gap-1"><Phone size={12} /> {agency.phone}</span>}
+                {agency?.phone && <span className="flex items-center gap-1"><Phone size={12} /> {formatPhone(agency.phone)}</span>}
               </div>
             </div>
           </div>
@@ -171,13 +177,16 @@ export const VehicleDetailsView = ({ vehicleId, onBack, userData, lang = 'FR' }:
                 <FeatureChip label="USB" on={vehicle.functionalities?.usb_input} icon={<Usb size={12} />} />
                 <FeatureChip label="Bagages" on={vehicle.functionalities?.luggage} icon={<Briefcase size={12} />} />
                 <FeatureChip label="Ordinateur" on={vehicle.functionalities?.onboard_computer} icon={<Settings size={12} />} />
+                {/* Siège enfant : option proposée par l'agence, affichée seulement si elle est disponible. */}
+                {vehicle.functionalities?.child_seat && (
+                  <FeatureChip label="Siège enfant disponible" on icon={<Baby size={12} />} />
+                )}
               </div>
             </SpecPanel>
 
             <SpecPanel title="Administratif" icon={<ShieldCheck size={16} />}>
               <SpecRow label="Transmission" value={vehicle.transmission} icon={<Gauge size={12} />} />
               <SpecRow label="Immatriculation" value={vehicle.licencePlate} />
-              <SpecRow label="VIN" value={vehicle.vinNumber} />
               <SpecRow label="Couleur" value={vehicle.color} icon={<Palette size={12} />} />
               <SpecRow label="Places" value={vehicle.places ? `${vehicle.places} sièges` : undefined} icon={<Users size={12} />} />
               <SpecRow label="Kilométrage" value={vehicle.kilometrage != null ? `${vehicle.kilometrage} km` : undefined} />
@@ -222,7 +231,7 @@ export const VehicleDetailsView = ({ vehicleId, onBack, userData, lang = 'FR' }:
                 }`}
               >
                 <p className="text-[10px] text-slate-500 flex items-center gap-1 mb-1"><CalendarRange size={12} /> Par jour</p>
-                <p className="text-lg font-bold text-[#0528d6]">{formatXaf(pricing?.pricePerDay)} <span className="text-xs font-medium">XAF</span></p>
+                <p className="text-lg font-bold text-[#0528d6]">{formatXaf(pricing?.pricePerDay)} <span className="text-xs font-medium">FCFA</span></p>
               </button>
               <button
                 type="button"
@@ -232,7 +241,7 @@ export const VehicleDetailsView = ({ vehicleId, onBack, userData, lang = 'FR' }:
                 }`}
               >
                 <p className="text-[10px] text-slate-500 flex items-center gap-1 mb-1"><Clock size={12} /> Par heure</p>
-                <p className="text-lg font-bold text-[#0528d6]">{formatXaf(pricing?.pricePerHour)} <span className="text-xs font-medium">XAF</span></p>
+                <p className="text-lg font-bold text-[#0528d6]">{formatXaf(pricing?.pricePerHour)} <span className="text-xs font-medium">FCFA</span></p>
               </button>
             </div>
 
@@ -255,7 +264,6 @@ export const VehicleDetailsView = ({ vehicleId, onBack, userData, lang = 'FR' }:
           </div>
 
           <div className="bg-white dark:bg-[#1a1d2d] rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500 mb-3">Disponibilités</p>
             <MyCalendar schedules={schedule ?? []} selectedDates={selectedDates} onDatesChange={setSelectedDates} />
           </div>
 
@@ -299,7 +307,7 @@ const SpecRow = ({ label, value, icon }: { label: string; value?: string; icon?:
 );
 
 const FeatureChip = ({ label, on, icon }: { label: string; on?: boolean; icon: React.ReactNode }) => (
-  <div className={`flex items-center gap-2 text-[10px] font-medium ${on ? 'text-slate-800 dark:text-slate-200' : 'text-slate-300'}`}>
+  <div className={`flex items-center gap-2 text-xs font-medium ${on ? 'text-slate-800 dark:text-slate-200' : 'text-slate-300'}`}>
     <span className={`size-7 rounded-lg flex items-center justify-center ${on ? 'bg-blue-50 text-[#0528d6]' : 'bg-slate-100 text-slate-400'}`}>{icon}</span>
     {label}
     {on && <CheckCircle2 size={10} className="text-green-500 ml-auto" />}

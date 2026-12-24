@@ -2,6 +2,13 @@
 import { normalizeAgency } from './agency.mapper';
 import { normalizeDriver } from './driver.mapper';
 import { extractApiErrorMessage, normalizeVehicle } from './vehicle.mapper';
+import { normalizePhone } from '../utils/phone';
+
+/** Téléphone client en E.164 si valide ; sinon tel quel (le backend renvoie une erreur claire). */
+function clientPhoneE164(value: unknown): unknown {
+  if (value == null || String(value).trim() === '') return value;
+  return normalizePhone(String(value), 'ANY') ?? value;
+}
 
 /** Maps client rental init form (camelCase) to API snake_case. */
 export function toApiRentalInitPayload(data: Record<string, unknown>): Record<string, unknown> {
@@ -13,20 +20,30 @@ export function toApiRentalInitPayload(data: Record<string, unknown>): Record<st
     start_date: data.startDate ?? data.start_date,
     end_date: data.endDate ?? data.end_date,
     rental_type: data.rentalType ?? data.rental_type,
-    client_phone: data.clientPhone ?? data.client_phone,
+    client_phone: clientPhoneE164(data.clientPhone ?? data.client_phone),
     redeem_points: data.redeemPoints ?? data.redeem_points ?? undefined,
   };
+}
+
+/** Texte nettoyé, ou null si vide (champs facultatifs). */
+function trimmedOrNull(value: unknown): string | null {
+  if (value == null) return null;
+  const text = String(value).trim();
+  return text === '' ? null : text;
 }
 
 /** Maps agency rental form (camelCase) to API snake_case. */
 export function toApiAgencyRentalPayload(data: Record<string, unknown>): Record<string, unknown> {
   const driverId = data.driverId ?? data.driver_id;
   const deposit = data.requestedDeposit ?? data.initialPaymentAmount ?? data.initial_payment_amount;
+  // Permis du client : utile seulement s'il conduit lui-même (pas de chauffeur assigné).
+  const clientLicenseExpiry = driverId ? null : trimmedOrNull(data.clientLicenseExpiry ?? data.client_license_expiry);
   return {
     client_name: data.clientName ?? data.client_name,
-    client_phone: data.clientPhone ?? data.client_phone,
-    client_email: data.clientEmail ?? data.client_email ?? null,
-    cni_number: data.cniNumber ?? data.cni_number ?? null,
+    client_phone: clientPhoneE164(data.clientPhone ?? data.client_phone),
+    client_email: trimmedOrNull(data.clientEmail ?? data.client_email),
+    cni_number: trimmedOrNull(data.cniNumber ?? data.cni_number),
+    client_license_expiry: clientLicenseExpiry,
     vehicle_id: data.vehicleId ?? data.vehicle_id,
     driver_id: driverId || null,
     start_date: data.startDate ?? data.start_date,

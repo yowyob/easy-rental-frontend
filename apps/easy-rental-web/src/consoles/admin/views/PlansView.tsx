@@ -17,8 +17,6 @@ const EMPTY_FORM: CreatePlanPayload = {
   maxDrivers: 5,
   maxAgencies: 2,
   maxUsers: 5,
-  hasGeofencing: false,
-  hasChat: false,
   targetType: 'COMPANY',
 };
 
@@ -60,8 +58,6 @@ export const PlansView = ({ plans, onPlansChanged }: PlansViewProps) => {
       maxDrivers: plan.maxDrivers,
       maxAgencies: plan.maxAgencies,
       maxUsers: plan.maxUsers,
-      hasGeofencing: plan.hasGeofencing,
-      hasChat: plan.hasChat,
       targetType: plan.targetType,
     });
     setSavingId(null);
@@ -109,8 +105,8 @@ export const PlansView = ({ plans, onPlansChanged }: PlansViewProps) => {
   return (
     <section className="space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 italic">
-          Tarifs, quotas et fonctionnalités des offres SaaS
+        <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 italic">
+          Tarifs et quotas des offres SaaS
         </p>
         <button
           type="button"
@@ -131,7 +127,7 @@ export const PlansView = ({ plans, onPlansChanged }: PlansViewProps) => {
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`px-4 py-2 rounded-xl text-[11px] font-black uppercase italic tracking-widest transition-all border ${
+              className={`px-4 py-2 rounded-xl text-xs font-black uppercase italic tracking-widest transition-all border ${
                 filter === f
                   ? 'bg-[#0528d6] text-white border-[#0528d6] shadow-md'
                   : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800 hover:border-[#0528d6]'
@@ -159,7 +155,7 @@ export const PlansView = ({ plans, onPlansChanged }: PlansViewProps) => {
                 <div className="flex items-center gap-3">
                   <h3 className="font-black text-lg text-slate-900 dark:text-white italic">{plan.name}</h3>
                   <span
-                    className={`text-[9px] font-black uppercase italic tracking-widest px-2 py-1 rounded-full border ${
+                    className={`text-xs font-black uppercase italic tracking-widest px-2 py-1 rounded-full border ${
                       edit.targetType === 'FREELANCE'
                         ? 'bg-orange-50 text-orange-600 border-orange-200 dark:bg-orange-500/10 dark:border-orange-500/30'
                         : 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30'
@@ -168,7 +164,7 @@ export const PlansView = ({ plans, onPlansChanged }: PlansViewProps) => {
                     {edit.targetType === 'FREELANCE' ? 'Freelance' : 'Entreprise'}
                   </span>
                   {edit.durationDays >= 360 && edit.price > 0 && (
-                    <p className="text-[10px] text-slate-400 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       ≈ {Math.round(edit.price / 12).toLocaleString()} XAF/mois (annuel)
                     </p>
                   )}
@@ -201,32 +197,17 @@ export const PlansView = ({ plans, onPlansChanged }: PlansViewProps) => {
                   <Field label="Max utilisateurs" type="number" value={edit.maxUsers} onChange={(v) => updateField(plan.id, 'maxUsers', Number(v))} />
                 )}
                 {edit.targetType === 'FREELANCE' && (
-                  <div className="col-span-2 p-3 rounded-xl bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 text-[10px] text-orange-600 dark:text-orange-300 font-bold italic">
+                  <div className="col-span-2 p-3 rounded-xl bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 text-xs text-orange-600 dark:text-orange-300 font-bold italic">
                     Un plan Freelance est limité à 1 agence et 1 utilisateur — ces champs sont figés.
                   </div>
                 )}
-                <label className="flex items-center gap-2 col-span-2 text-slate-600 dark:text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={edit.hasGeofencing}
-                    onChange={(e) => updateField(plan.id, 'hasGeofencing', e.target.checked)}
-                  />
-                  Géofencing
-                </label>
-                <label className="flex items-center gap-2 col-span-2 text-slate-600 dark:text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={edit.hasChat}
-                    onChange={(e) => updateField(plan.id, 'hasChat', e.target.checked)}
-                  />
-                  Chat support
-                </label>
               </div>
               <textarea
                 value={edit.description}
                 onChange={(e) => updateField(plan.id, 'description', e.target.value)}
                 rows={2}
-                placeholder="Description"
+                placeholder="Description (facultatif)"
+                aria-label="Description du plan (facultatif)"
                 className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs"
               />
             </div>
@@ -238,10 +219,10 @@ export const PlansView = ({ plans, onPlansChanged }: PlansViewProps) => {
         <Portal>
           <div className="fixed inset-0 z-[1100] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setShowCreate(false)} />
-            <div className="relative w-full max-w-lg bg-white dark:bg-[#1a1d2d] rounded-[2.5rem] p-8 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter text-slate-900 dark:text-white">Créer un plan</h3>
+            <div role="dialog" aria-modal="true" aria-labelledby="create-plan-title" className="relative w-full max-w-lg bg-white dark:bg-[#1a1d2d] rounded-[2.5rem] p-8 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+              <h3 id="create-plan-title" className="text-xl font-black uppercase italic tracking-tighter text-slate-900 dark:text-white">Créer un plan</h3>
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <Field label="Nom *" value={createForm.name} onChange={(v) => setCreateForm({ ...createForm, name: v })} />
+                <Field label="Nom du plan" value={createForm.name} onChange={(v) => setCreateForm({ ...createForm, name: v })} />
                 <TypeSelect
                   value={createForm.targetType ?? 'COMPANY'}
                   onChange={(v) => setCreateForm({
@@ -262,26 +243,17 @@ export const PlansView = ({ plans, onPlansChanged }: PlansViewProps) => {
                   <Field label="Max utilisateurs" type="number" value={createForm.maxUsers ?? 0} onChange={(v) => setCreateForm({ ...createForm, maxUsers: Number(v) })} />
                 )}
                 {createForm.targetType === 'FREELANCE' && (
-                  <div className="col-span-2 p-3 rounded-xl bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 text-[10px] text-orange-600 dark:text-orange-300 font-bold italic">
+                  <div className="col-span-2 p-3 rounded-xl bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 text-xs text-orange-600 dark:text-orange-300 font-bold italic">
                     Un plan Freelance est limité à 1 agence et 1 utilisateur — ces champs sont figés à 1.
                   </div>
                 )}
-              </div>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={createForm.hasGeofencing ?? false} onChange={(e) => setCreateForm({ ...createForm, hasGeofencing: e.target.checked })} />
-                  Géofencing
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={createForm.hasChat ?? false} onChange={(e) => setCreateForm({ ...createForm, hasChat: e.target.checked })} />
-                  Chat support
-                </label>
               </div>
               <textarea
                 value={createForm.description ?? ''}
                 onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
                 rows={2}
-                placeholder="Description"
+                placeholder="Description (facultatif)"
+                aria-label="Description du plan (facultatif)"
                 className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs"
               />
               <div className="flex gap-3">
@@ -318,7 +290,7 @@ function Field({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">{label}</span>
+      <span className="text-xs font-black text-slate-500 uppercase tracking-widest italic">{label}</span>
       <input
         type={type}
         value={value}
@@ -338,7 +310,7 @@ function TypeSelect({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">Type</span>
+      <span className="text-xs font-black text-slate-500 uppercase tracking-widest italic">Type</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as 'COMPANY' | 'FREELANCE')}

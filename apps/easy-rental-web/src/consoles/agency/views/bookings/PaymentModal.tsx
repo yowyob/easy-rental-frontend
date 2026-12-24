@@ -23,7 +23,7 @@ export const PaymentModal = ({ rental, onClose, onSubmit, loading }: any) => {
 
           <div className="space-y-6 text-left">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-slate-400  ml-1">Montant à percevoir (XAF)</label>
+              <label className="text-[10px] font-bold text-slate-400  ml-1">Montant à percevoir (FCFA)</label>
               <input type="number" value={amount} onChange={e => setAmount(Number(e.target.value))}
                      className="w-full p-4 bg-slate-50 dark:bg-slate-900 border-2 border-[#0528d6] rounded-2xl font-black text-xl text-[#0528d6] outline-none" />
             </div>

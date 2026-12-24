@@ -19,6 +19,14 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { authService, transactionService } from '@shared-services/api';
+import {
+  PHONE_HINTS,
+  PHONE_PLACEHOLDER,
+  cleanPhoneInput,
+  formatPhone,
+  normalizePhone,
+  validateOptionalPhone,
+} from '@pwa-easy-rental/shared-services';
 import { TransactionCard } from './profile/TransactionsCard';
 import { useClientI18n } from '../hooks/useClientI18n';
 
@@ -40,7 +48,7 @@ export const ProfileView = ({
   const t = useClientI18n(lang);
   const p = t.profile;
 
-  const [identity, setIdentity] = useState({ firstname: '', lastname: '' });
+  const [identity, setIdentity] = useState({ firstname: '', lastname: '', phone: '' });
   const [passwords, setPasswords] = useState({ old: '', next: '', confirm: '' });
   const [showOld, setShowOld] = useState(false);
   const [showNext, setShowNext] = useState(false);
@@ -56,6 +64,7 @@ export const ProfileView = ({
       setIdentity({
         firstname: userData.firstname ?? '',
         lastname: userData.lastname ?? '',
+        phone: formatPhone(userData.phone),
       });
     }
   }, [userData]);
@@ -107,8 +116,16 @@ export const ProfileView = ({
       return;
     }
 
+    // Téléphone facultatif (camerounais ou étranger) ; vide = effacé.
+    const phoneError = validateOptionalPhone(identity.phone, 'ANY');
+    if (phoneError) {
+      setProfileFeedback({ type: 'error', message: `${p.phone} : ${phoneError}` });
+      return;
+    }
+    const phone = identity.phone.trim() ? normalizePhone(identity.phone, 'ANY') ?? identity.phone : '';
+
     setSavingProfile(true);
-    const res = await authService.updateProfile({ firstname, lastname });
+    const res = await authService.updateProfile({ firstname, lastname, phone });
     setSavingProfile(false);
 
     if (!res.ok) {
@@ -125,6 +142,7 @@ export const ProfileView = ({
       firstname,
       lastname,
       fullname: `${firstname} ${lastname}`,
+      phone: phone || null,
     };
     onProfileUpdated?.(updated);
     setProfileFeedback({ type: 'success', message: p.profileSuccess });
@@ -222,16 +240,20 @@ export const ProfileView = ({
 
             <form onSubmit={updateProfile} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label={p.firstname}>
+                <Field label={p.firstname} htmlFor="profile-firstname">
                   <input
+                    id="profile-firstname"
+                    required
                     value={identity.firstname}
                     onChange={(e) => setIdentity({ ...identity, firstname: e.target.value })}
                     className={inputClass}
                     autoComplete="given-name"
                   />
                 </Field>
-                <Field label={p.lastname}>
+                <Field label={p.lastname} htmlFor="profile-lastname">
                   <input
+                    id="profile-lastname"
+                    required
                     value={identity.lastname}
                     onChange={(e) => setIdentity({ ...identity, lastname: e.target.value })}
                     className={inputClass}
@@ -239,6 +261,22 @@ export const ProfileView = ({
                   />
                 </Field>
               </div>
+              <Field label={p.phone} htmlFor="profile-phone">
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={identity.phone}
+                  onChange={(e) => setIdentity({ ...identity, phone: cleanPhoneInput(e.target.value) })}
+                  placeholder={PHONE_PLACEHOLDER}
+                  aria-describedby="profile-phone-help"
+                  className={inputClass}
+                />
+                <p id="profile-phone-help" className="text-xs text-slate-500 dark:text-slate-400">
+                  {p.phoneHint} {PHONE_HINTS.ANY}
+                </p>
+              </Field>
               <div className="flex justify-end">
                 <button
                   type="submit"
@@ -330,7 +368,7 @@ export const ProfileView = ({
                   <p className="text-[10px] font-bold text-blue-100 mb-1">{p.totalSpent}</p>
                   <p className="text-2xl font-black italic">
                     {totals.spent.toLocaleString(lang === 'EN' ? 'en-US' : 'fr-FR')}{' '}
-                    <span className="text-sm not-italic">XAF</span>
+                    <span className="text-sm not-italic">FCFA</span>
                   </p>
                 </div>
                 <div className="bg-white/10 rounded-2xl p-4 border border-white/10">
@@ -386,10 +424,10 @@ export const ProfileView = ({
 const inputClass =
   'w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 dark:text-white focus:border-[#0528d6] focus:ring-2 focus:ring-[#0528d6]/15 outline-none transition-all';
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</label>
+      <label htmlFor={htmlFor} className="text-xs font-black uppercase tracking-wider text-slate-500">{label}</label>
       {children}
     </div>
   );

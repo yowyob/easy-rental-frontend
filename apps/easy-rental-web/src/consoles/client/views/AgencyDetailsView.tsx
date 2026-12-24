@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Navigation, Globe, Zap, Car } from 'lucide-react';
 import { ArrowLeft, MapPin, Phone, Mail, Clock, CreditCard, Loader2, Store, MessageSquare, X } from 'lucide-react';
-import { agencyService, vehicleService } from '@pwa-easy-rental/shared-services';
+import { agencyService, vehicleService, formatPhone } from '@pwa-easy-rental/shared-services';
 import { VehicleCard } from './catalog/VehicleCard';
 import { VehicleDetailsView } from './VehicleDetailsView';
 import { ChatPanel } from '../../shared-chat/ChatPanel';
@@ -123,7 +123,6 @@ export const AgencyDetailsView = ({ agencyId, userData, onBack, onContactAgency 
             <InfoBlock icon={<MapPin className="text-red-500" />} label="Adresse" value={`${agency?.address}, ${agency?.city}`} subValue={`${agency?.postalCode} ${agency?.country}`} />
             <InfoBlock icon={<Clock className="text-blue-500" />} label="Horaires Travail" value={agency?.workingHours || "Non spécifié"} subValue={agency?.timezone} />
             <InfoBlock icon={<Globe className="text-indigo-500" />}  label="Région"  value={`${agency?.region || "N/A"} - ${agency?.country}`}  subValue={`Fuseau : ${agency?.timezone || "Non défini"}`} />
-            <InfoBlock  icon={<Navigation className="text-emerald-500" />}  label="Zone de service"  value={`${agency?.geofenceRadius} m`}  subValue="Rayon autorisé autour de l'agence"/>
           </div>
         </div>
 
@@ -131,7 +130,7 @@ export const AgencyDetailsView = ({ agencyId, userData, onBack, onContactAgency 
         <div className="space-y-6">
           <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white space-y-8">
             <div className="space-y-6">
-              <ContactRow icon={<Phone size={16} />} label="Téléphone" value={agency?.phone} />
+              <ContactRow icon={<Phone size={16} />} label="Téléphone" value={formatPhone(agency?.phone)} />
               <ContactRow icon={<Mail size={16} />} label="Email" value={agency?.email} />
             </div>
             {(agency?.ratingsCount ?? 0) > 0 && (

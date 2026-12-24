@@ -191,7 +191,12 @@ export const StaffView = ({ orgData, t }: { orgData: any, t: any }) => {
           kernelMode={kernelMode}
           formError={formError}
           editingStaff={selectedStaff} agencies={agencies} postes={postes}
-          initialData={selectedStaff ? { ...selectedStaff, posteId: selectedStaff.poste?.id } : {
+          initialData={selectedStaff ? {
+            ...selectedStaff,
+            // La liste arrive brute du backend (snake_case) : agency_id → agencyId pour le formulaire.
+            agencyId: selectedStaff.agencyId ?? selectedStaff.agency_id ?? '',
+            posteId: selectedStaff.poste?.id ?? '',
+          } : {
             firstname: '', lastname: '', email: '',
             agencyId: agencies.length === 1 ? agencies[0].id : '',
             posteId: postes.length === 1 ? postes[0].id : '',

@@ -52,7 +52,7 @@ export const ReservationsView = ({ orgData, t }: { orgData: any, t: any }) => {
     <div className="space-y-8 animate-in fade-in duration-500 pb-10 text-left">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard label={t.rentals.statReservations} value={reservations.length} icon={<Zap className="text-[#0528d6]"/>} />
-        <StatCard label={t.rentals.statTotal} value={cumulateReservationsAmount() + " XAF"} icon={<Activity className="text-orange-500"/>} />
+        <StatCard label={t.rentals.statTotal} value={cumulateReservationsAmount() + " FCFA"} icon={<Activity className="text-orange-500"/>} />
       </div>
 
       <div className="bg-white dark:bg-[#1a1d2d] p-6 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">

@@ -30,10 +30,12 @@ export const ReviewModal = ({ rental, vehicle, driver, agency, authorName, onClo
     setError('');
     try {
       const tasks: Promise<any>[] = [];
-      // Avis véhicule/chauffeur (feature existante) — seulement si présents
-      if (vehicle?.id && driver?.id) {
-        const base = { comment, authorName: authorName || rental?.clientName || 'Client' };
+      // Avis véhicule et chauffeur : chacun envoyé dès qu'il est présent (location sans chauffeur comprise).
+      const base = { comment, authorName: authorName || rental?.clientName || 'Client' };
+      if (vehicle?.id) {
         tasks.push(reviewService.addReview({ ...base, resourceId: vehicle.id, resourceType: 'VEHICLE', rating: vehicleRating }));
+      }
+      if (driver?.id) {
         tasks.push(reviewService.addReview({ ...base, resourceId: driver.id, resourceType: 'DRIVER', rating: driverRating }));
       }
       // Note agence (R2) — nécessite location COMPLETED + client identifié
@@ -76,7 +78,7 @@ export const ReviewModal = ({ rental, vehicle, driver, agency, authorName, onClo
         <div className="flex justify-between items-start">
           <div>
             <h3 className="text-lg font-black uppercase italic text-slate-900 dark:text-white">Noter votre trajet</h3>
-            <p className="text-[10px] text-slate-400 font-bold mt-1">Véhicule et chauffeur</p>
+            <p className="text-[10px] text-slate-400 font-bold mt-1">{driver?.id ? 'Véhicule et chauffeur' : 'Véhicule'}</p>
           </div>
           <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
             <X size={20} />

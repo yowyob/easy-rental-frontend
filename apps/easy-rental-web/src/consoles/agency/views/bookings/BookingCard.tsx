@@ -3,6 +3,7 @@
 import React from 'react';
 import { User, Car, Phone, Info, CheckCircle2 } from 'lucide-react';
 import { hasPermission } from '../../utils/permissions';
+import { formatPhone } from '@pwa-easy-rental/shared-services';
 
 interface BookingCardProps {
     rental: any;
@@ -64,7 +65,7 @@ export const BookingCard = ({
             {rental.clientName?.trim() || (rental.clientId ? 'Client en ligne' : 'Walk-in comptoir')}
           </h4>
           <p className="flex items-center gap-2 mt-1 text-slate-400 font-bold text-[10px] uppercase italic">
-            <Phone size={10} className="text-[#0528d6]"/> {rental.clientPhone}
+            <Phone size={10} className="text-[#0528d6]"/> {formatPhone(rental.clientPhone)}
           </p>
         </div>
       </div>
@@ -88,7 +89,7 @@ export const BookingCard = ({
                     <span className={`text-xl font-black ${isPaidTotal ? 'text-green-500' : 'text-[#0528d6]'}`}>
                         {Number(rental.amountPaid ?? 0).toLocaleString()}
                     </span>
-                    <span className="text-[10px] font-bold text-slate-400 italic">/ {Number(rental.totalAmount ?? 0).toLocaleString()} XAF</span>
+                    <span className="text-[10px] font-bold text-slate-400 italic">/ {Number(rental.totalAmount ?? 0).toLocaleString()} FCFA</span>
                 </div>
                 <p className="text-[8px] font-bold text-slate-400 italic mt-1">
                   {t.booking?.totalIncludesFees ?? 'Total dossier (véhicule + chauffeur + frais)'}

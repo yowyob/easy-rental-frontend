@@ -49,7 +49,7 @@ export const RentalsView = ({ orgData, t }: { orgData: any, t: any }) => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard label={t.rentals.statOngoing} value={rentals.filter(r => r.status === 'ONGOING').length} icon={<Activity className="text-[#0528d6]"/>} />
         <StatCard label={t.rentals.statClosed} value={rentals.filter(r => r.status === 'COMPLETED').length} icon={<CheckCircle2 className="text-green-500"/>} />
-        <StatCard label={t.rentals.statRevenue} value={`${rentals.reduce((acc, r) => acc + (r.amountPaid || 0), 0).toLocaleString()} XAF`} icon={<Store className="text-blue-400"/>} />
+        <StatCard label={t.rentals.statRevenue} value={`${rentals.reduce((acc, r) => acc + (r.amountPaid || 0), 0).toLocaleString()} FCFA`} icon={<Store className="text-blue-400"/>} />
       </div>
 
       <div className="bg-white dark:bg-[#1a1d2d] p-6 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">

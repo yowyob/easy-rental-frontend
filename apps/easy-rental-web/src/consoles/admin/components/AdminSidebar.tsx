@@ -1,8 +1,8 @@
 'use client';
 import React from 'react';
-import { Building2, CreditCard, LogOut, MessageSquare, MessagesSquare, Shield, Star, X, ChevronRight, Activity, BarChart3, ScrollText } from 'lucide-react';
+import { Building2, CreditCard, LogOut, MessageSquare, MessagesSquare, Shield, Star, X, ChevronRight, Activity, BarChart3, ScrollText, KeyRound } from 'lucide-react';
 
-export type AdminTab = 'STATS' | 'ORGS' | 'PLANS' | 'BILLING' | 'MESSAGES' | 'CHAT' | 'REVIEWS' | 'AUDIT';
+export type AdminTab = 'STATS' | 'ORGS' | 'PLANS' | 'BILLING' | 'MESSAGES' | 'CHAT' | 'REVIEWS' | 'AUDIT' | 'KERNEL';
 
 type AdminSidebarProps = {
   tab: AdminTab;
@@ -110,6 +110,12 @@ export const AdminSidebar = ({
               label="Journal"
               active={tab === 'AUDIT'}
               onClick={() => { setTab('AUDIT'); setSidebarOpen(false); }}
+            />
+            <SidebarItem
+              icon={<KeyRound size={20} />}
+              label="Connexion Kernel"
+              active={tab === 'KERNEL'}
+              onClick={() => { setTab('KERNEL'); setSidebarOpen(false); }}
             />
           </div>
         </div>

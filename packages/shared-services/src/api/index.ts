@@ -15,8 +15,17 @@ export {
 } from './agency.mapper';
 export { staffService } from './staff.service';
 export { vehicleService } from './vehicle.service';
-export { buildVehicleFormInitialData } from './vehicle.mapper';
-export { DEFAULT_VEHICLE_FUNCTIONALITIES } from './vehicle.mapper';
+export {
+  buildVehicleFormInitialData,
+  buildVehicleSubmitData,
+  validateVehicleForm,
+  vehicleProductionYears,
+  getInsuranceAlert,
+  DEFAULT_VEHICLE_FUNCTIONALITIES,
+  VEHICLE_EQUIPMENT,
+  INSURANCE_ALERT_DAYS,
+} from './vehicle.mapper';
+export type { InsuranceAlert } from './vehicle.mapper';
 export { driverService } from './driver.service';
 export { formatScheduleDate } from './driver.mapper';
 export { notifService } from './notif.service';
@@ -48,6 +57,35 @@ export { statisticsService } from './statistics.service';
 export type { PlatformStats } from './statistics.service';
 export { auditService } from './audit.service';
 export type { AuditEvent, AuditEventFilters } from './audit.service';
+export { kernelSessionService } from './kernel-session.service';
+export type { KernelSessionState, KernelSessionStatus } from './kernel-session.service';
+export {
+  ownerOnboardingService,
+  OWNER_ONBOARDING_STEPS,
+  OWNER_PASSWORD_RULES,
+  DEFAULT_YOWYOB_PORTAL_URL,
+  isOwnerPasswordValid,
+  resolveYowyobPortalUrl,
+} from './owner-onboarding.service';
+export type {
+  OwnerKind,
+  OwnerOnboardingStep,
+  OwnerOnboardingStatus,
+  OwnerOnboardingOrganization,
+  OwnerOnboardingResult,
+  OwnerSignupPayload,
+  OwnerSignupResponse,
+  OwnerCodeRequestResponse,
+  OwnerBusinessProfilePayload,
+  OwnerOrganizationResponse,
+  OwnerOrganizationResultKind,
+} from './owner-onboarding.service';
+export { rentalAuthorizationService, RENTAL_AUTHORIZATION_PERMISSIONS } from './rental-authorization.service';
+export type {
+  RentalAuthorization,
+  RentalAuthorizationResult,
+  RentalAuthorizationStatus,
+} from './rental-authorization.service';
 export { transactionService } from './transaction.service';
 export { reviewService } from './review.service';
 export type { ReviewItem, ReviewModerationStats, PlatformFeedbackPayload } from './review.service';

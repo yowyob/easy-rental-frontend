@@ -17,12 +17,14 @@ import {
 } from 'lucide-react';
 import {
   DEFAULT_VEHICLE_FUNCTIONALITIES,
+  VEHICLE_EQUIPMENT,
   formatScheduleDate,
   resolveMediaDisplayUrl,
 } from '@pwa-easy-rental/shared-services';
+import { InsuranceAlertBadge } from './InsuranceAlertBadge';
 
 const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=800&auto=format&fit=crop';
+  '/client/vehicle-placeholder.svg'; // Image neutre « Photo indisponible », jamais la photo d'un autre véhicule.
 
 const formatPrice = (value: unknown) => {
   if (value === null || value === undefined || value === '') return '—';
@@ -53,7 +55,7 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
   const pricing = details?.pricing;
   const schedule = details?.schedule ?? [];
   const reviews = details?.reviews ?? [];
-  const functionalities = {
+  const functionalities: Record<string, unknown> = {
     ...DEFAULT_VEHICLE_FUNCTIONALITIES,
     ...(vehicle.functionalities ?? {}),
   };
@@ -68,6 +70,7 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
 
   return (
     <div className="space-y-10">
+      <InsuranceAlertBadge vehicle={vehicle} variant="banner" />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="space-y-6">
           <div className="aspect-video lg:aspect-square rounded-[2rem] overflow-hidden border-4 border-slate-50 dark:border-slate-800 shadow-inner bg-slate-100">
@@ -79,7 +82,7 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
-              <p className="text-[9px] font-black text-slate-400 uppercase mb-1 italic">
+              <p className="text-xs font-black text-slate-400 uppercase mb-1 italic">
                 {t?.resDetails?.globalRating ?? 'Note globale'}
               </p>
               <div className="flex items-center justify-center gap-1.5 text-orange-500">
@@ -90,7 +93,7 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
               </div>
             </div>
             <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
-              <p className="text-[9px] font-black text-slate-400 uppercase mb-1 italic">
+              <p className="text-xs font-black text-slate-400 uppercase mb-1 italic">
                 {t?.resDetails?.customerReviews ?? 'Avis clients'}
               </p>
               <div className="flex items-center justify-center gap-1.5 text-[#0528d6]">
@@ -110,7 +113,7 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
               <PriceCard label={t?.driverStatus?.pricePerMonth ?? 'Prix / Mois'} value={pricing?.pricePerMonth} />
             </div>
             {!pricing?.pricePerHour && !pricing?.pricePerDay && (
-              <p className="mt-3 text-[10px] font-bold text-amber-600 uppercase italic">
+              <p className="mt-3 text-xs font-bold text-amber-600 uppercase italic">
                 {t?.booking?.needPricing ?? 'Tarif non configuré — renseignez-le depuis la flotte.'}
               </p>
             )}
@@ -146,17 +149,17 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
           <section>
             <SectionTitle icon={<Wind size={18} />} title="Équipements & confort" />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-              {Object.entries(functionalities).map(([key, val]) => (
+              {VEHICLE_EQUIPMENT.map(({ key, label }) => [key, label, functionalities[key]] as const).map(([key, label, val]) => (
                 <div
                   key={key}
-                  className={`flex items-center gap-2 p-2 rounded-xl border text-[9px] font-black italic truncate ${
+                  className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-black italic truncate ${
                     val
                       ? 'bg-green-50 text-green-700 border-green-100 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800'
                       : 'bg-slate-50 text-slate-400 border-slate-100 opacity-60 dark:bg-slate-900 dark:border-slate-800'
                   }`}
                 >
                   <CheckCircle2 size={12} className="shrink-0" />
-                  <span>{key.replace(/_/g, ' ')}</span>
+                  <span>{label}</span>
                 </div>
               ))}
             </div>
@@ -196,12 +199,12 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
                       <p className="text-xs font-black uppercase italic text-slate-700 dark:text-white truncate">
                         {s.reason || scheduleStatusLabel(s.status, t)}
                       </p>
-                      <p className="text-[10px] text-slate-400 font-bold italic">
+                      <p className="text-xs text-slate-400 font-bold italic">
                         {formatScheduleDate(s.startDate ?? s.start_date)} — {formatScheduleDate(s.endDate ?? s.end_date)}
                       </p>
                     </div>
                   </div>
-                  <span className="text-[8px] font-black uppercase px-2 py-1 bg-orange-50 text-orange-600 rounded-lg shrink-0">
+                  <span className="text-xs font-black uppercase px-2 py-1 bg-orange-50 text-orange-600 rounded-lg shrink-0">
                     {scheduleStatusLabel(s.status, t)}
                   </span>
                 </div>
@@ -228,7 +231,7 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
                 className="p-5 bg-slate-50 dark:bg-slate-900/30 rounded-[1.5rem] border border-slate-100 dark:border-slate-800"
               >
                 <div className="flex justify-between items-center mb-3">
-                  <span className="text-[10px] font-black uppercase italic text-[#0528d6]">
+                  <span className="text-xs font-black uppercase italic text-[#0528d6]">
                     {r.authorName || 'Client'}
                   </span>
                   <div className="flex text-orange-500">
@@ -246,7 +249,7 @@ export const VehicleDetailsBody = ({ details, t }: VehicleDetailsBodyProps) => {
                   &quot;{r.comment}&quot;
                 </p>
                 {r.createdAt && (
-                  <p className="text-[8px] text-slate-400 mt-3 uppercase font-black italic">
+                  <p className="text-xs text-slate-400 mt-3 uppercase font-black italic">
                     {new Date(r.createdAt).toLocaleDateString()}
                   </p>
                 )}
@@ -288,7 +291,7 @@ const Field = ({
   breakAll?: boolean;
 }) => (
   <div className={`space-y-1 min-w-0 overflow-hidden ${fullWidth ? 'col-span-full' : ''}`}>
-    <p className="text-[9px] font-black text-slate-400 italic tracking-widest flex items-center gap-1">
+    <p className="text-xs font-black text-slate-400 italic tracking-widest flex items-center gap-1">
       {icon}
       {label}
     </p>
@@ -305,9 +308,9 @@ const Field = ({
 
 const PriceCard = ({ label, value }: { label: string; value: unknown }) => (
   <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
-    <p className="text-[9px] font-black text-slate-400 uppercase mb-1 italic">{label}</p>
+    <p className="text-xs font-black text-slate-400 uppercase mb-1 italic">{label}</p>
     <p className="text-lg font-black text-[#0528d6] dark:text-blue-400 italic">
-      {formatPrice(value)} <span className="text-[10px]">XAF</span>
+      {formatPrice(value)} <span className="text-xs">XAF</span>
     </p>
   </div>
 );

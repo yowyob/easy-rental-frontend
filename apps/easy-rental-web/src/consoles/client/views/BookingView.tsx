@@ -109,7 +109,7 @@ export const BookingView = ({ vehicleId, onBack, onSuccess }: any) => {
                       </div>
                       <div>
                         <h3 className="text-xl font-black text-slate-900 dark:text-white  italic leading-none">{v.brand} {v.model}</h3>
-                        <p className="text-[10px] font-bold text-slate-400  mt-2 italic">{data.pricing?.pricePerDay?.toLocaleString()} XAF / jour</p>
+                        <p className="text-[10px] font-bold text-slate-400  mt-2 italic">{data.pricing?.pricePerDay?.toLocaleString()} FCFA / jour</p>
                       </div>
                   </div>
 
@@ -134,11 +134,11 @@ export const BookingView = ({ vehicleId, onBack, onSuccess }: any) => {
                       <h4 className="text-[10px] font-bold  tracking-[0.2em] opacity-60">Estimation temporaire</h4>
                       <div className="space-y-4 relative z-10">
                           <div className="flex justify-between text-sm font-bold italic opacity-80"><span>Durée</span><span>{pricing.days} jours</span></div>
-                          <div className="flex justify-between text-sm font-bold italic opacity-80"><span>Véhicule</span><span>{pricing.vehicleTotal.toLocaleString()} XAF</span></div>
+                          <div className="flex justify-between text-sm font-bold italic opacity-80"><span>Véhicule</span><span>{pricing.vehicleTotal.toLocaleString()} FCFA</span></div>
                           <div className="pt-6 mt-4 border-t border-white/10 flex justify-between items-end">
                             <div className="flex flex-col">
                               <span className="text-[9px]  opacity-60 leading-none mb-1">Total à ce stade</span>
-                              <span className="text-3xl font-black italic tracking-tighter">{pricing.vehicleTotal.toLocaleString()} XAF</span>
+                              <span className="text-3xl font-black italic tracking-tighter">{pricing.vehicleTotal.toLocaleString()} FCFA</span>
                             </div>
                             <Zap size={24} className="text-orange-400" />
                           </div>
@@ -197,7 +197,7 @@ export const BookingView = ({ vehicleId, onBack, onSuccess }: any) => {
                           <h4 className="font-bold text-slate-900 dark:text-white truncate text-sm  italic">{driver.firstname}</h4>
                           <div className="flex items-center gap-1 text-orange-500 font-black text-[10px] bg-white px-1.5 py-0.5 rounded-md shadow-sm"><Star size={10} fill="currentColor"/> 5.0</div>
                         </div>
-                        <p className="text-[10px] font-bold text-[#0528d6]  italic mt-1">+{driver.pricing?.pricePerDay?.toLocaleString()} XAF / jour</p>
+                        <p className="text-[10px] font-bold text-[#0528d6]  italic mt-1">+{driver.pricing?.pricePerDay?.toLocaleString()} FCFA / jour</p>
                         <div className="mt-3 px-3 py-1 bg-green-50 text-green-600 text-[8px] font-black  rounded-lg w-fit">Disponible</div>
                       </div>
                     </div>
@@ -236,11 +236,11 @@ export const BookingView = ({ vehicleId, onBack, onSuccess }: any) => {
                 <div className="bg-[#0528d6] p-8 rounded-[2rem] text-white space-y-4">
                    <p className="text-[10px] font-bold  tracking-widest opacity-60 italic">Récapitulatif final financier</p>
                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs font-bold opacity-80 italic"><span>Location ({pricing.days}j)</span><span>{pricing.vehicleTotal.toLocaleString()} XAF</span></div>
-                      {selectedDriver && <div className="flex justify-between text-xs font-bold opacity-80 italic"><span>Chauffeur</span><span>{pricing.driverTotal.toLocaleString()} XAF</span></div>}
+                      <div className="flex justify-between text-xs font-bold opacity-80 italic"><span>Location ({pricing.days}j)</span><span>{pricing.vehicleTotal.toLocaleString()} FCFA</span></div>
+                      {selectedDriver && <div className="flex justify-between text-xs font-bold opacity-80 italic"><span>Chauffeur</span><span>{pricing.driverTotal.toLocaleString()} FCFA</span></div>}
                       <div className="pt-4 mt-2 border-t border-white/10 flex justify-between items-center">
                          <span className="text-sm font-black  italic tracking-tighter">Montant total</span>
-                         <span className="text-2xl font-black italic">{pricing.total.toLocaleString()} XAF</span>
+                         <span className="text-2xl font-black italic">{pricing.total.toLocaleString()} FCFA</span>
                       </div>
                    </div>
                 </div>

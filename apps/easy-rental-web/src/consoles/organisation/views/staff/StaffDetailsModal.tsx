@@ -16,8 +16,9 @@ export const StaffDetailsModal = ({ staffId, onClose, t }: any) => {
         const res = await staffService.getStaffDetails(staffId);
         if (res.ok && res.data) {
           setData(res.data);
-          if (res.data.agencyId) {
-              const agRes = await agencyService.getAgencyDetails(res.data.agencyId);
+          const staffAgencyId = res.data.agencyId ?? res.data.agency_id;
+          if (staffAgencyId) {
+              const agRes = await agencyService.getAgencyDetails(staffAgencyId);
               if (agRes.ok) setAgency(agRes.data);
           }
         }

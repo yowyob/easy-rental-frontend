@@ -1,7 +1,7 @@
 export const fr = {
   nav: {
     home: "Accueil",
-    catalog: "Marketplace",
+    catalog: "Catalogue",
     myTrips: "Mes locations",
     reservations: "Réservations",
     vehicles: "Véhicules",
@@ -13,7 +13,7 @@ export const fr = {
     systemSubtitle: "Espace client",
     hub: "Navigation",
     home: "Accueil",
-    marketplace: "Marketplace",
+    marketplace: "Catalogue",
     myRentals: "Mes locations",
     reservations: "Réservations",
     messages: "Messages",
@@ -43,7 +43,7 @@ export const fr = {
     accent: "Premium",
     subtitle: "Découvrez nos véhicules les plus prisés",
     viewAll: "Voir tout le catalogue",
-    perDay: "XAF / jour",
+    perDay: "FCFA / jour",
   },
   about: {
     title: "À propos de Easy-Rent",
@@ -131,6 +131,8 @@ export const fr = {
     accountHint: "Modifiez votre identité — les changements sont enregistrés en base.",
     firstname: "Prénom",
     lastname: "Nom de famille",
+    phone: "Téléphone (facultatif)",
+    phoneHint: "Prérempli dans vos réservations pour que l'agence puisse vous joindre.",
     updateProfile: "Mettre à jour le profil",
     profileRequired: "Le prénom et le nom sont obligatoires.",
     profileSuccess: "Profil mis à jour avec succès.",

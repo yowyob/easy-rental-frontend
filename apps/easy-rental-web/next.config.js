@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
 
-const API_URL = process.env.API_URL || 'http://localhost:8081';
+// Les rewrites sont figés au moment de `next build` : la valeur d'API_URL au démarrage du conteneur
+// n'est pas relue. En build de production sans API_URL (image Docker yowyob), on vise le conteneur
+// backend sur le réseau Docker `yowyob` (container_name easy-rental-backend, SERVER_PORT 8081).
+const PROD_DEFAULT_API_URL = 'http://easy-rental-backend:8081';
+const API_URL =
+  process.env.API_URL ||
+  (process.env.NODE_ENV === 'production' ? PROD_DEFAULT_API_URL : 'http://localhost:8081');
 
 /** Préfixes consoles — doivent correspondre à getDynamicBaseUrl() dans api-client.ts */
 const CONSOLE_API_PREFIXES = ['client', 'agency', 'organisation', 'admin'];

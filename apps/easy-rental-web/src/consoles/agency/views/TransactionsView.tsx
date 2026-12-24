@@ -61,10 +61,10 @@ export const TransactionsView = ({ userData, t }: { userData: any, t: any }) => 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-10">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard label="Revenu réel" value={`${totalRevenue.toLocaleString()} XAF`} icon={<ArrowUpRight className="text-green-500"/>} />
-        <StatCard label="Cautions détenues" value={`${cautionHeld.toLocaleString()} XAF`} icon={<Banknote className="text-[#0528d6]"/>} />
-        <StatCard label="Remboursements" value={`${cautionRefunded.toLocaleString()} XAF`} icon={<ArrowDownRight className="text-red-500" />} />
-        <StatCard label="Créances (suppléments)" value={`${Math.max(0, supplementDue).toLocaleString()} XAF`} icon={<ArrowUpRight className="text-amber-500"/>} />
+        <StatCard label="Revenu réel" value={`${totalRevenue.toLocaleString()} FCFA`} icon={<ArrowUpRight className="text-green-500"/>} />
+        <StatCard label="Cautions détenues" value={`${cautionHeld.toLocaleString()} FCFA`} icon={<Banknote className="text-[#0528d6]"/>} />
+        <StatCard label="Remboursements" value={`${cautionRefunded.toLocaleString()} FCFA`} icon={<ArrowDownRight className="text-red-500" />} />
+        <StatCard label="Créances (suppléments)" value={`${Math.max(0, supplementDue).toLocaleString()} FCFA`} icon={<ArrowUpRight className="text-amber-500"/>} />
       </div>
 
       <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white dark:bg-[#1a1d2d] p-4 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -135,7 +135,7 @@ export const TransactionsView = ({ userData, t }: { userData: any, t: any }) => 
                   </div>
                   <div className="text-right shrink-0 ml-4">
                     <p className={`text-lg font-black italic tracking-tighter ${amtColor[tone]}`}>
-                      {sign}{amount.toLocaleString()} XAF
+                      {sign}{amount.toLocaleString()} FCFA
                     </p>
                     <p className="text-[8px] font-black tracking-widest mt-1 text-slate-400">
                       {isCreance ? 'CRÉANCE' : cat === 'CAUTION_RETENTION' ? 'REVENU' : isOut ? 'REMBOURSÉ' : isCaution ? 'CAUTION' : 'ENCAISSÉ'}

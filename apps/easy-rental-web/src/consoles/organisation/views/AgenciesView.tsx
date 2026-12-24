@@ -2,7 +2,7 @@
 'use client';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Store, Plus, Search, Loader2, ChevronLeft, ChevronRight, LayoutGrid, ShieldCheck } from 'lucide-react';
-import { agencyService, orgService, buildAgencyFormInitialData, normalizeCmPhone } from '@pwa-easy-rental/shared-services';
+import { agencyService, orgService, buildAgencyFormInitialData } from '@pwa-easy-rental/shared-services';
 import { StatCard } from '../components/StatCard';
 import { AgencyCard } from './agencies/AgencyCard';
 import { AgencyForm } from './agencies/AgencyForm';
@@ -12,7 +12,7 @@ import { isOrgGovernanceBlocked } from '../components/GovernanceBanner';
 
 const ITEMS_PER_PAGE = 6;
 
-export const AgenciesView = ({ orgData, setCurrentView, t }: any) => {
+export const AgenciesView = ({ orgData, userData, setCurrentView, t }: any) => {
   const [agencies, setAgencies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -32,9 +32,10 @@ export const AgenciesView = ({ orgData, setCurrentView, t }: any) => {
       ? 'Création impossible : votre organisation est en attente d\'approbation par la plateforme.'
       : 'Impossible de créer l\'agence. Vérifiez vos informations.';
 
+  // Seul le premier chargement affiche le spinner plein écran : un rafraîchissement (après enregistrement
+  // ou suppression) ne démonte plus la vue ni un formulaire ouvert.
   const loadData = useCallback(async () => {
     if (!orgData?.id) return;
-    setLoading(true);
     try {
       const [agRes, subRes] = await Promise.all([
         agencyService.getAgencies(orgData.id),
@@ -54,13 +55,25 @@ export const AgenciesView = ({ orgData, setCurrentView, t }: any) => {
   const paginated = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
 
+  // Données initiales du formulaire calculées à l'ouverture (ou au changement d'agence) seulement : le
+  // formulaire s'initialise une fois (prop key), un nouveau rendu de la liste ne le réinitialise pas.
+  const ownerPhone = typeof userData?.phone === 'string' ? userData.phone : null;
+  const formAgency = activeModal === 'FORM' ? selectedAgency : null;
+  const formInitialData = useMemo(
+    () => (activeModal === 'FORM' ? buildAgencyFormInitialData(formAgency, orgData, ownerPhone) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeModal, formAgency?.id],
+  );
+
   const handleFormSubmit = async (finalData: any) => {
     setModalLoading(true);
     setFormError('');
     const payload = {
       ...finalData,
-      email: finalData.email?.trim().toLowerCase(),
-      phone: normalizeCmPhone(String(finalData.phone ?? '')),
+      // Vide → aucun email propre (celui de l'organisation est affiché) ; le serveur l'efface en modification.
+      email: String(finalData.email ?? '').trim().toLowerCase(),
+      // Déjà normalisé en E.164 par AgencyForm (une ancienne valeur non modifiée est renvoyée telle quelle).
+      phone: String(finalData.phone ?? '').trim(),
     };
     try {
       const res = selectedAgency
@@ -104,6 +117,8 @@ export const AgenciesView = ({ orgData, setCurrentView, t }: any) => {
         <div className="relative w-full md:w-96 group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#0528d6]" size={18} />
           <input 
+            type="search"
+            aria-label={t.agencies.searchPlaceholder}
             placeholder={t.agencies.searchPlaceholder} 
             className="w-full pl-12 pr-6 py-3 bg-slate-50 dark:bg-slate-900 border-none rounded-xl text-sm font-black italic outline-none focus:ring-2 focus:ring-[#0528d6]/20 transition-all dark:text-white" 
             value={searchTerm} 
@@ -122,7 +137,7 @@ export const AgenciesView = ({ orgData, setCurrentView, t }: any) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
         {paginated.map(agency => (
-          <AgencyCard key={agency.id} agency={agency} 
+          <AgencyCard key={agency.id} agency={agency} orgData={orgData}
                      onView={(id: string) => { setSelectedAgency(id); setActiveModal('DETAILS'); }}
                      onEdit={(a: any) => { setSelectedAgency(a); setFormError(''); setActiveModal('FORM'); }} 
                      onDelete={async (id: string) => { if(confirm(t.agencies.deleteConfirm)) { await agencyService.deleteAgency(id); loadData(); } }} 
@@ -133,21 +148,22 @@ export const AgenciesView = ({ orgData, setCurrentView, t }: any) => {
 
       {totalPages > 1 && (
         <div className="flex justify-center items-center gap-4 pt-8">
-          <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className="size-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl flex items-center justify-center disabled:opacity-30 hover:bg-slate-50 transition-all"><ChevronLeft/></button>
-          <span className="text-[10px] font-black text-slate-500 uppercase italic tracking-widest px-4">
+          <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} aria-label="Page précédente" className="size-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl flex items-center justify-center disabled:opacity-30 hover:bg-slate-50 transition-all"><ChevronLeft/></button>
+          <span className="text-xs font-black text-slate-500 uppercase italic tracking-widest px-4" aria-live="polite">
             {t.common.page} {currentPage} / {totalPages}
           </span>
-          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} className="size-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl flex items-center justify-center disabled:opacity-30 hover:bg-slate-50 transition-all"><ChevronRight/></button>
+          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} aria-label="Page suivante" className="size-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl flex items-center justify-center disabled:opacity-30 hover:bg-slate-50 transition-all"><ChevronRight/></button>
         </div>
       )}
 
       {activeModal === 'DETAILS' && <AgencyDetailsModal agencyId={selectedAgency} onClose={() => setActiveModal(null)} t={t} />}
-      {activeModal === 'FORM' && (
+      {activeModal === 'FORM' && formInitialData && (
         <AgencyForm 
                     key={selectedAgency?.id ?? 'new'}
                     t={t}
                     editingAgency={selectedAgency} 
-                    initialData={buildAgencyFormInitialData(selectedAgency)}
+                    initialData={formInitialData}
+                    orgData={orgData}
                     onClose={() => { setActiveModal(null); setFormError(''); }} 
                     onSubmit={handleFormSubmit} 
                     modalLoading={modalLoading}

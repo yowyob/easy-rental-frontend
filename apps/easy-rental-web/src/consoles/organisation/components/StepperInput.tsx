@@ -2,7 +2,7 @@
 export const StepperInput = ({
   label, name, placeholder, value, onChange, type = "text",
   icon: Icon, required = true,
-  pattern, title, inputMode, maxLength
+  pattern, title, inputMode, maxLength, hint, error, autoComplete
 }: any) => (
   <div className="space-y-1.5 group">
     <label className="text-[11px] font-bold  text-slate-400 dark:text-slate-500 tracking-wider ml-1 flex justify-between italic">
@@ -25,12 +25,18 @@ export const StepperInput = ({
         title={title}
         inputMode={inputMode}
         maxLength={maxLength}
+        autoComplete={autoComplete}
+        aria-invalid={error ? true : undefined}
         className={`w-full bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 rounded-xl py-3 pr-4 ${Icon ? 'pl-11' : 'pl-4'} text-sm font-medium text-slate-700 dark:text-white outline-none focus:border-[#0528d6] transition-all shadow-sm valid:border-slate-100 invalid:border-red-200`}
         required={required}
       />
     </div>
-    {placeholder && (
-      <p className="text-[9px] text-slate-400 italic ml-1">ex: {placeholder}</p>
+    {error ? (
+      <p className="text-[9px] font-bold text-red-500 ml-1" role="alert">{error}</p>
+    ) : hint ? (
+      <p className="text-[9px] text-slate-400 italic ml-1">{hint}</p>
+    ) : (
+      placeholder && <p className="text-[9px] text-slate-400 italic ml-1">ex: {placeholder}</p>
     )}
   </div>
 );

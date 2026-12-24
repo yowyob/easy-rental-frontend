@@ -7,7 +7,7 @@ type SparklineChartProps = {
   labels?: string[];
   /** CSS color for the stroke / gradient */
   color?: string;
-  /** Unit suffix in tooltip (e.g. XAF) */
+  /** Unit suffix in tooltip (e.g. FCFA) */
   unit?: string;
   height?: number;
   emptyLabel?: string;

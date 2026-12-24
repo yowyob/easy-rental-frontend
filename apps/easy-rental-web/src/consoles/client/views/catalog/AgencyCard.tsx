@@ -14,32 +14,17 @@ interface AgencyCardProps {
 }
 
 export const AgencyCard = ({ agency, onClick }: AgencyCardProps) => {
+  // « Rue, Ville, Région » sans séparateurs orphelins quand un champ est vide.
+  const addressLine = [agency.address, agency.city, agency.region]
+    .map((part) => (typeof part === 'string' ? part.trim() : ''))
+    .filter(Boolean)
+    .join(', ');
+  const deposit = Number(agency.depositPercentage) || 0;
   return (
     <div
       onClick={() => onClick(agency.id)}
       className="group relative bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 border border-slate-100 dark:border-slate-800 hover:border-[#0528d6] hover:shadow-xl hover:shadow-[#0528d6]/10 transition-all duration-500 cursor-pointer overflow-hidden"
     >
-      {/* Badges */}
-      <div className="absolute top-6 right-6 flex flex-col gap-2 items-end">
-        {(agency.organizationAccountType === 'FREELANCE' || agency.organization_account_type === 'FREELANCE') && (
-          <span className="px-3 py-1 bg-amber-50 dark:bg-amber-500/10 text-amber-700 text-[9px] font-black rounded-full border border-amber-100">
-            Particulier
-          </span>
-        )}
-
-        {agency.is24Hours && (
-          <span className="px-3 py-1 bg-green-50 dark:bg-green-500/10 text-green-600 text-[9px] font-black  rounded-full border border-green-100">
-            24h/24
-          </span>
-        )}
-
-        {agency.allowOnlineBooking && (
-          <span className="px-3 py-1 bg-blue-50 text-[#0528d6] text-[9px] font-black  rounded-full border border-blue-100">
-            Réservation en ligne
-          </span>
-        )}
-      </div>
-
       {/* Logo */}
       <div className="flex items-start gap-4 mb-6">
         <div className="size-20 rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-100 flex items-center justify-center overflow-hidden shadow-inner">
@@ -64,18 +49,38 @@ export const AgencyCard = ({ agency, onClick }: AgencyCardProps) => {
               {agency.description}
             </p>
           )}
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {(agency.organizationAccountType === 'FREELANCE' || agency.organization_account_type === 'FREELANCE') && (
+              <span className="px-3 py-1 bg-amber-50 dark:bg-amber-500/10 text-amber-700 text-[9px] font-black rounded-full border border-amber-100">
+                Particulier
+              </span>
+            )}
+
+            {agency.is24Hours && (
+              <span className="px-3 py-1 bg-green-50 dark:bg-green-500/10 text-green-600 text-[9px] font-black  rounded-full border border-green-100">
+                24h/24
+              </span>
+            )}
+
+            {agency.allowOnlineBooking && (
+              <span className="px-3 py-1 bg-blue-50 text-[#0528d6] text-[9px] font-black  rounded-full border border-blue-100">
+                Réservation en ligne
+              </span>
+            )}
+          </div>
+
         </div>
       </div>
 
       {/* Informations */}
       <div className="space-y-3 text-xs">
 
-        <div className="flex items-center gap-2 text-slate-500">
-          <MapPin size={14} className="text-slate-300 shrink-0" />
-          <span className="font-bold truncate">
-            {agency.address}, {agency.city} - {agency.region}
-          </span>
-        </div>
+        {addressLine && (
+          <div className="flex items-center gap-2 text-slate-500">
+            <MapPin size={14} className="text-slate-300 shrink-0" />
+            <span className="font-bold truncate">{addressLine}</span>
+          </div>
+        )}
 
         {agency.workingHours && (
           <div className="flex items-center gap-2 text-slate-500">
@@ -94,11 +99,11 @@ export const AgencyCard = ({ agency, onClick }: AgencyCardProps) => {
         <div className="flex items-center gap-2">
           <CreditCard size={16} className="text-slate-300" />
           <div className="flex flex-col">
-            <span className="text-[9px] font-black text-slate-300  tracking-widest">
-              Acompte
+            <span className="text-[9px] font-black text-slate-400 tracking-widest">
+              Caution
             </span>
             <span className="text-sm font-black text-slate-900 dark:text-white italic">
-              {agency.depositPercentage}%
+              {deposit > 0 ? `${deposit} % du montant` : 'Sans caution'}
             </span>
           </div>
         </div>

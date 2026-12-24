@@ -18,6 +18,8 @@ export { Footer } from './Footer';
 export { About } from './About';
 export { VehicleDetailsBody } from './VehicleDetailsBody';
 export type { VehicleDetailsBodyProps } from './VehicleDetailsBody';
+export { InsuranceAlertBadge } from './InsuranceAlertBadge';
+export type { InsuranceAlertBadgeProps } from './InsuranceAlertBadge';
 
 export { NotificationCard } from './NotificationCard';
 export type { NotificationCardProps } from './NotificationCard';

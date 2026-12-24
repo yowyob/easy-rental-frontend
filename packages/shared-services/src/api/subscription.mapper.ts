@@ -10,8 +10,10 @@ export type NormalizedSubscriptionPlan = {
   maxDrivers: number;
   maxAgencies: number;
   maxUsers: number;
-  hasGeofencing: boolean;
-  hasChat: boolean;
+  /** @deprecated Option contrôlée nulle part : plus renvoyée par l'API ni affichée. */
+  hasGeofencing?: boolean;
+  /** @deprecated Option contrôlée nulle part : plus renvoyée par l'API ni affichée. */
+  hasChat?: boolean;
   billingPeriod: 'MONTHLY' | 'YEARLY' | 'UNLIMITED';
   monthlyEquivalentPrice: number;
   targetType: PlanTargetType;
@@ -70,8 +72,6 @@ export function normalizeSubscriptionPlan(raw: Record<string, unknown>): Normali
     maxDrivers: num(raw.maxDrivers ?? raw.max_drivers),
     maxAgencies: num(raw.maxAgencies ?? raw.max_agencies),
     maxUsers: num(raw.maxUsers ?? raw.max_users),
-    hasGeofencing: Boolean(raw.hasGeofencing ?? raw.has_geofencing),
-    hasChat: Boolean(raw.hasChat ?? raw.has_chat),
     billingPeriod: resolveBillingPeriod(durationDays, name),
     monthlyEquivalentPrice: resolveMonthlyEquivalent(price, durationDays),
     targetType,
@@ -116,10 +116,9 @@ export function toPlanApiPayload(data: {
   maxDrivers?: number;
   maxAgencies?: number;
   maxUsers?: number;
-  hasGeofencing?: boolean;
-  hasChat?: boolean;
   targetType?: PlanTargetType;
 }): Record<string, unknown> {
+  // has_geofencing / has_chat ne sont plus envoyés : options obsolètes ignorées par le backend.
   return {
     name: data.name,
     description: data.description,
@@ -129,8 +128,6 @@ export function toPlanApiPayload(data: {
     max_drivers: data.maxDrivers,
     max_agencies: data.maxAgencies,
     max_users: data.maxUsers,
-    has_geofencing: data.hasGeofencing,
-    has_chat: data.hasChat,
     target_type: data.targetType ?? 'COMPANY',
   };
 }

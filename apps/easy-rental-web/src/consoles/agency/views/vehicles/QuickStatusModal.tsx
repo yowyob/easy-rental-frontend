@@ -33,11 +33,11 @@ export const QuickStatusModal = ({ vehicle, onSubmit, onClose, modalLoading, err
     setFormData(buildFormState(vehicle));
   }, [vehicle]);
 
+  // Prix par jour obligatoire (catalogue) ; prix par heure facultatif, mais positif s'il est saisi.
   const pricesValid =
-    formData.pricePerHour.trim() !== '' &&
     formData.pricePerDay.trim() !== '' &&
-    Number(formData.pricePerHour) > 0 &&
-    Number(formData.pricePerDay) > 0;
+    Number(formData.pricePerDay) > 0 &&
+    (formData.pricePerHour.trim() === '' || Number(formData.pricePerHour) > 0);
 
   const isMaintenance = formData.globalStatus === 'MAINTENANCE';
 
@@ -64,7 +64,7 @@ export const QuickStatusModal = ({ vehicle, onSubmit, onClose, modalLoading, err
     if (!formValid) return;
     onSubmit(vehicle.id, {
       globalStatus: formData.globalStatus,
-      pricePerHour: Number(formData.pricePerHour),
+      pricePerHour: formData.pricePerHour.trim() ? Number(formData.pricePerHour) : undefined,
       pricePerDay: Number(formData.pricePerDay),
       pricePerMonth: formData.pricePerMonth.trim() ? Number(formData.pricePerMonth) : undefined,
       addSchedule: isMaintenance || formData.addSchedule,
@@ -126,8 +126,8 @@ export const QuickStatusModal = ({ vehicle, onSubmit, onClose, modalLoading, err
             {!isMaintenance && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-400 italic flex items-center gap-2">
-                  <Clock size={14} /> {t?.vehicles?.priceHour || 'Prix / Heure'} *
+                <label className="text-xs font-black text-slate-500 italic flex items-center gap-2">
+                  <Clock size={14} /> {t?.vehicles?.priceHour || 'Prix / Heure'} (facultatif)
                 </label>
                 <input
                   type="text"
@@ -139,8 +139,8 @@ export const QuickStatusModal = ({ vehicle, onSubmit, onClose, modalLoading, err
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-400 italic flex items-center gap-2">
-                  <Banknote size={14} /> {t?.vehicles?.priceDay || 'Prix / Jour'} *
+                <label className="text-xs font-black text-slate-500 italic flex items-center gap-2">
+                  <Banknote size={14} /> {t?.vehicles?.priceDay || 'Prix / Jour'}
                 </label>
                 <input
                   type="text"
@@ -152,8 +152,8 @@ export const QuickStatusModal = ({ vehicle, onSubmit, onClose, modalLoading, err
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-400 italic flex items-center gap-2">
-                  <Banknote size={14} /> {t?.vehicles?.priceMonth || 'Prix / Mois'}
+                <label className="text-xs font-black text-slate-500 italic flex items-center gap-2">
+                  <Banknote size={14} /> {t?.vehicles?.priceMonth || 'Prix / Mois'} (facultatif)
                 </label>
                 <input
                   type="text"

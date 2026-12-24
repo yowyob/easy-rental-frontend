@@ -1,4 +1,6 @@
 export const fr = {
+  /** Langue de ce fichier : utilisée par les libellés partagés (vehicleStatusLabel). */
+  lang: 'FR' as const,
   nav: { 
     install: "Installer l'app", 
     backHome: "Accueil Global", 
@@ -26,7 +28,7 @@ export const fr = {
     btnSignIn: "Accéder au hub",
     toggleSignUp: "Pas encore de compte ? Créez une organisation",
     toggleSignIn: "Déjà manager ? Connectez-vous",
-    title: "Accès Manager",
+    title: "Accès gérant",
     titleRegister: "Créer l'Espace",
     subtitle: "Expertise en Mobilité Digitale.",
     submitLogin: "Accéder au Hub",
@@ -50,6 +52,7 @@ export const fr = {
     step2Sub: "Localisation & Siège",
     step3Title: "Légal",
     step3Sub: "Conformité & Temps",
+    localProfileNotice: "Votre organisation Yowyob « {name} » a été créée par l'assistant d'inscription. Complétez ici son profil local (logo, adresse, RCCM, NIU…) : chaque champ est facultatif et reste modifiable plus tard.",
     form: {
       who: "Qui êtes-vous ?",
       whoSub: "Définissez l'image de marque de votre réseau",
@@ -74,14 +77,14 @@ export const fr = {
     btns: {
       next: "Étape Suivante",
       prev: "Précédent",
-      finish: "Activer le Dashboard"
+      finish: "Accéder au tableau de bord"
     }
   },
   dashboard: {
     agencies: "Agences",
-    fleetVehicles: "Véhicules Fleet",
+    fleetVehicles: "Véhicules de la flotte",
     drivers: "Chauffeurs",
-    totalStaff: "Staff Total",
+    totalStaff: "Personnel total",
     globalRevenue: "CA Global",
     monthlyRevenue: "CA Mensuel",
     totalRentals: "Locations Totales",
@@ -107,11 +110,11 @@ export const fr = {
     rentals: "Locations",
     transactions: "Transactions",
     roles: "Postes & Rôles",
-    staff: "Gestion Staff",
+    staff: "Gestion du personnel",
     stats: "Statistiques",
     users: "Utilisateurs",
     categories: "Catégories",
-    vehicles: "Véhicles",
+    vehicles: "Véhicules",
     drivers: "Chauffeurs",
     subscription: "Abonnement",
     upgrade: "Passer en organisation",
@@ -119,7 +122,8 @@ export const fr = {
     status: "Réseau en Direct",
     logout: "Déconnexion",
     install: "Installer l'app",
-    profile: "Profil"
+    profile: "Profil",
+    orgSettings: "Paramètres de l'organisation"
   },
   views: {
     PROFILE: "Profil",
@@ -127,7 +131,16 @@ export const fr = {
     AGENCIES: "Agences du Réseau",
     ROLES: "Postes & Permissions",
     STAFF: "Gestion du Personnel",
-    SUBSCRIPTION: "Abonnement & Billing"
+    SUBSCRIPTION: "Abonnement & facturation",
+    SETTINGS: "Paramètres de l'organisation",
+    VEHICLES: "Véhicules",
+    CATEGORIES: "Catégories",
+    DRIVERS: "Chauffeurs",
+    RENTALS: "Locations",
+    RESERVATIONS: "Réservations",
+    TRANSACTIONS: "Transactions",
+    NOTIFICATIONS: "Notifications",
+    UPGRADE: "Changer d'offre"
   },
   subscription: {
     licenceStatus: "État de la licence",
@@ -137,7 +150,7 @@ export const fr = {
     availablePlans: "Plans disponibles",
     plansSubtitle: "Optimisez votre infrastructure réseau",
     dangerZone: "Zone de danger",
-    dangerDesc: "Le passage au plan FREE désactivera les fonctionnalités premium (Chat, Geofencing) et pourrait bloquer la création de nouvelles agences.",
+    dangerDesc: "Le passage au plan FREE réduit vos quotas (agences, véhicules, chauffeurs, utilisateurs) et pourrait bloquer la création de nouvelles agences.",
     confirmFree: "Voulez-vous vraiment repasser au plan gratuit ? Certains accès seront limités.",
     alertFreeSuccess: "Retour au plan FREE effectué.",
     alertUpgradeSuccess: "Félicitations ! Vous êtes passé au plan",
@@ -150,8 +163,8 @@ export const fr = {
     autoRenewEnabled: "Activé",
     autoRenewDisabled: "Désactivé",
     statusTitle: "Statut de votre Licence",
-    activePlanBadge: "Plan Actif",
-    activePlanRibbon: "Plan Actuellement Actif",
+    activePlanBadge: "Offre active",
+    activePlanRibbon: "Offre actuelle",
     expiresOn: "Expire le : ",
     unlimited: "ILLIMITE",
     loadingCatalog: "Chargement du catalogue...",
@@ -180,8 +193,7 @@ export const fr = {
       agencies: "Agences",
       vehicles: "Véhicules",
       drivers: "Chauffeurs",
-      geofencing: "Géofencing",
-      chat: "Chat Support"
+      users: "Utilisateurs"
     }
   },
   roles: {
@@ -229,7 +241,7 @@ export const fr = {
     viewProfile: "Voir profil",
     deleteConfirm: "Supprimer ce membre du personnel ? L'accès à la plateforme lui sera retiré.",
     modal: {
-      titleAdd: "Recrutement Staff",
+      titleAdd: "Ajouter un membre du personnel",
       titleEdit: "Mise à jour",
       emailLabel: "Email de l'utilisateur (déjà inscrit)",
       agencyLabel: "Affectation Agence",
@@ -242,7 +254,7 @@ export const fr = {
       selectPlaceholder: "Choisir..."
     },
     profile: {
-      title: "Détails Staff",
+      title: "Fiche du membre du personnel",
       email: "Email",
       agency: "Agence",
       id: "ID Employé",
@@ -289,7 +301,7 @@ export const fr = {
     statTotalRentals: "Locations totales",
     statMonthlyRevenue: "Revenu Mensuel",
     statYearlyRevenue: "Revenu Annuel",
-    planQuotas: "Quotas du Plan",
+    planQuotas: "Limites de l'offre",
     quotaAgencies: "Agences",
     quotaVehicles: "Véhicules",
     quotaDrivers: "Chauffeurs",
@@ -298,10 +310,10 @@ export const fr = {
   },
   header: { 
     title: "Console Organisation",
-    admin: "Admin Principal", 
+    admin: "Administrateur principal", 
     search: "Rechercher agences, IDs...",
     installBtn: "App",
-    adminRole: "Admin",
+    adminRole: "Administrateur",
     avatarAlt: "Avatar",
     pendingApproval: "En attente d'approbation",
     switchLanguage: "Changer la langue",
@@ -352,8 +364,11 @@ export const fr = {
       phonePlaceholder: "ex: 699...",
       address: "Adresse Postale / Rue",
       addressPlaceholder: "ex: Rue 1.254, Face Boulangerie",
-      email: "Email de l'agence",
+      email: "Email de l'agence (facultatif)",
       emailPlaceholder: "agence@easy-rental.com",
+      emailHint: "Laissé vide, l'email de l'organisation est affiché aux clients.",
+      logoLabel: "Logo de l'agence (facultatif)",
+      logoFallbackHint: "Sans logo d'agence, celui de l'organisation est affiché.",
       deposit: "Caution (%)",
       hours24: "Ouvert 24h/24",
       cancel: "Annuler",
@@ -436,7 +451,7 @@ export const fr = {
     subtitle: "Gérez les catégories de véhicules et les standards du réseau",
     searchPlaceholder: "Rechercher une catégorie (Luxe, Citadine...)",
     filterAll: "Tous les types",
-    filterSystem: "Standards Rental",
+    filterSystem: "Catégories standard",
     filterCustom: "Mes Catégories",
     addBtn: "Créer une catégorie",
     systemLabel: "Standard Système",
@@ -455,16 +470,16 @@ export const fr = {
     description1: "Votre plan actuel est limité à",
     description2: "Veuillez mettre à jour votre abonnement.",
     upgradeButton: "Voir les plans premium",
-    secureBilling: "EasyRental Secure Billing"
+    secureBilling: "Paiement sécurisé EasyRental"
   },
   vehicleformdata: {
     titleEdit: "Configuration Avancée",
-    titleNew: "Nouveau Véhicule Fleet",
+    titleNew: "Nouveau véhicule",
     subtitle: "Mise à jour exhaustive VehicleRequestDTO",
     brand: "Marque",
     model: "Modèle",
     licencePlate: "Immatriculation",
-    vin: "VIN (Châssis)",
+    vin: "VIN (Châssis, facultatif)",
     vinPlaceholder: "17 caractères",
     color: "Couleur",
     year: "Année de production",
@@ -508,7 +523,7 @@ export const fr = {
   },
   vehicleCategories: {
     statTotal: "Total catégories",
-    statSystem: "Standards Rental",
+    statSystem: "Catégories standard",
     statCustom: "Mes personnalisées",
     tabAll: "Toutes",
     tabSystem: "Standards",
@@ -546,6 +561,49 @@ export const fr = {
     markAsRead: "Marquer comme lu",
     folderId: "Dossier"
   },
+  rentalAuthorization: {
+    stepTitle: "Autoriser Rental",
+    stepSubtitle: "Accord sur votre compte Yowyob",
+    wizardTitle: "Autorisez Rental",
+    intro: "Pour gérer vos véhicules, agences et clients, Rental a besoin de votre accord sur votre compte Yowyob. Vous pourrez le retirer à tout moment dans Paramètres.",
+    permissionsLegend: "Ce que Rental pourra faire pour votre entreprise",
+    permissions: {
+      "resources:write": "Gérer vos véhicules",
+      "organizations:read": "Lire la fiche de l'entreprise et de ses agences",
+      "organizations:write": "Modifier la fiche de l'entreprise et créer des agences",
+      "third-parties:read": "Voir vos clients",
+      "third-parties:write": "Enregistrer vos clients"
+    },
+    noneSelected: "Cochez au moins un droit pour autoriser Rental.",
+    partialWarning: "Sans tous ces droits, certaines fonctions de Rental ne marcheront pas.",
+    grant: "Autoriser Rental",
+    granting: "Autorisation en cours…",
+    later: "Plus tard",
+    checking: "Vérification de l'accès de Rental…",
+    cardTitle: "Accès de Rental à votre entreprise Yowyob",
+    cardIntro: "Rental agit pour votre entreprise sur Yowyob (véhicules, agences, clients) seulement avec votre accord. Vous pouvez le retirer à tout moment.",
+    statusLabel: "Statut",
+    statusGranted: "Autorisé le {date}",
+    statusGrantedNoDate: "Autorisé",
+    statusRevoked: "Accès retiré",
+    statusNever: "Jamais autorisé",
+    revokedWarning: "Rental ne peut plus agir pour votre entreprise : autorisez-le à nouveau.",
+    neverWarning: "Rental ne peut pas encore agir pour votre entreprise : autorisez-le pour gérer vos véhicules, agences et clients.",
+    grantedPermissions: "Droits accordés",
+    missingPermissions: "Droits non accordés",
+    noPermissions: "Aucun",
+    revoke: "Retirer l'accès",
+    revoking: "Retrait en cours…",
+    revokeConfirm: "Retirer l'accès de Rental à votre entreprise Yowyob ? Rental ne pourra plus gérer vos véhicules, agences et clients tant que vous ne l'aurez pas autorisé à nouveau.",
+    grantSuccess: "Rental est autorisé à agir pour votre entreprise.",
+    revokeSuccess: "L'accès de Rental à votre entreprise a été retiré.",
+    notLinked: "Votre organisation n'est pas encore reliée à une entreprise Yowyob : il n'y a rien à autoriser pour l'instant.",
+    loadError: "Impossible de charger l'état de l'accès de Rental.",
+    retry: "Réessayer",
+    bannerNever: "Rental n'est pas encore autorisé à gérer vos véhicules, agences et clients sur Yowyob. Donnez votre accord pour commencer.",
+    bannerRevoked: "Vous avez retiré l'accès de Rental à votre entreprise Yowyob : vos véhicules, agences et clients ne peuvent plus être gérés. Autorisez-le à nouveau.",
+    viewDetails: "Voir les détails"
+  },
   common: {
     save: "Enregistrer",
     cancel: "Annuler",
@@ -559,7 +617,7 @@ export const fr = {
     error: "Une erreur est survenue",
     back: "Retour",
     next: "Suivant",
-    currency: "XAF",
+    currency: "FCFA",
     finish: "Terminer",
     status: "Statut",
     search: "Rechercher...",

@@ -2,6 +2,7 @@
 'use client';
 import React from 'react';
 import { User, Calendar, MapPin, ArrowUpRight, Info, Banknote } from 'lucide-react';
+import { formatPhone } from '@pwa-easy-rental/shared-services';
 
 interface BookingCardProps {
   rental: any;
@@ -60,7 +61,7 @@ export const BookingCard = ({ rental, onView, t }: BookingCardProps) => {
             {rental.clientName}
           </h4>
           <p className="text-[10px] text-slate-400 font-bold uppercase italic tracking-widest truncate mt-0.5">
-            {rental.clientPhone}
+            {formatPhone(rental.clientPhone)}
           </p>
         </div>
       </div>

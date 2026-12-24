@@ -52,7 +52,7 @@ export const TransactionDetailsModal = ({ transactionId, onClose, t }: any) => {
                 </div>
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 italic">{t.table.amount}</p>
                 <p className={`text-4xl md:text-5xl font-black italic tracking-tighter ${isIncome ? 'text-green-500' : 'text-red-500'}`}>
-                    {isIncome ? '+' : '-'}{absAmount.toLocaleString()} <span className="text-sm opacity-50">XAF</span>
+                    {isIncome ? '+' : '-'}{absAmount.toLocaleString()} <span className="text-sm opacity-50">FCFA</span>
                 </p>
             </div>
 

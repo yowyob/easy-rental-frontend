@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Store, CreditCard,
   Download, LogOut, X, ShieldCheck, UserCircle,
   ChevronRight, Activity, Car, LayoutGrid, CalendarDays,
-  CalendarCheck, Banknote, Users, ArrowUpCircle
+  CalendarCheck, Banknote, Users, ArrowUpCircle, Settings
 } from 'lucide-react';
 
 export const Sidebar = ({
@@ -56,6 +56,7 @@ export const Sidebar = ({
               <SidebarItem icon={<CreditCard size={20}/>} label={t.sidebar.subscription} active={currentView === 'SUBSCRIPTION'} onClick={() => {setCurrentView('SUBSCRIPTION'); setSidebarOpen(false);}} />
               <SidebarItem icon={<ArrowUpCircle size={20}/>} label={t.sidebar.upgrade} active={currentView === 'UPGRADE'} onClick={() => {setCurrentView('UPGRADE'); setSidebarOpen(false);}} />
               <SidebarItem icon={<UserCircle size={20}/>} label={t.sidebar.profile} active={currentView === 'PROFILE'} onClick={() => {setCurrentView('PROFILE'); setSidebarOpen(false);}} />
+              <SidebarItem icon={<Settings size={20}/>} label={t.sidebar.orgSettings ?? "Paramètres de l'organisation"} active={currentView === 'SETTINGS'} onClick={() => {setCurrentView('SETTINGS'); setSidebarOpen(false);}} />
             </div>
           </div>
         ) : (
@@ -79,6 +80,7 @@ export const Sidebar = ({
                 <SidebarItem icon={<LayoutGrid size={20}/>} label={t.sidebar.categories} active={currentView === 'CATEGORIES'} onClick={() => {setCurrentView('CATEGORIES'); setSidebarOpen(false);}} />
                 <SidebarItem icon={<Car size={20}/>} label={t.sidebar.vehicles} active={currentView === 'VEHICLES'} onClick={() => {setCurrentView('VEHICLES'); setSidebarOpen(false);}} />
                 <SidebarItem icon={<CreditCard size={20}/>} label={t.sidebar.subscription} active={currentView === 'SUBSCRIPTION'} onClick={() => {setCurrentView('SUBSCRIPTION'); setSidebarOpen(false);}} />
+                <SidebarItem icon={<Settings size={20}/>} label={t.sidebar.orgSettings ?? "Paramètres de l'organisation"} active={currentView === 'SETTINGS'} onClick={() => {setCurrentView('SETTINGS'); setSidebarOpen(false);}} />
               </div>
             </div>
           </>
@@ -114,7 +116,7 @@ export const Sidebar = ({
 };
 
 const SidebarItem = ({ icon, label, active, onClick }: any) => (
-  <button onClick={onClick} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group ${active ? 'bg-[#0528d6] text-white shadow-lg shadow-blue-600/20 font-bold italic' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'}`}>
+  <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 group ${active ? 'bg-[#0528d6] text-white shadow-lg shadow-blue-600/20 font-bold italic' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'}`}>
     <div className="flex items-center gap-4">
       <div className={`transition-transform duration-300 ${active ? 'scale-110' : 'text-slate-400 group-hover:text-[#0528d6]'}`}>
         {icon}

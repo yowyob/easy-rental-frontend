@@ -1,13 +1,16 @@
 import { defaultClient as client } from './api-client';
 import { normalizeSubscription } from './subscription.mapper';
+import { toApiOrgPayload } from './org.mapper';
 
 export type SubscriptionPaymentMethod = 'MOMO' | 'OM' | 'CARD' | 'CASH';
 
 export const orgService = {
   getAllOrgs: () => client.get<Record<string, unknown>[]>('/api/org/all'),
   getOrgDetails: (id: string) => client.get<Record<string, unknown>>(`/api/org/${id}`),
-  completeOnboarding: (data: Record<string, unknown>) => client.post<Record<string, unknown>>('/api/org/onboarding', data),
-  updateOrg: (id: string, data: Record<string, unknown>) => client.put<Record<string, unknown>>(`/api/org/${id}`, data),
+  completeOnboarding: (data: Record<string, unknown>) =>
+    client.post<Record<string, unknown>>('/api/org/onboarding', toApiOrgPayload(data)),
+  updateOrg: (id: string, data: Record<string, unknown>) =>
+    client.put<Record<string, unknown>>(`/api/org/${id}`, toApiOrgPayload(data)),
   upgradePlan: (id: string, planName: string, paymentMethod?: SubscriptionPaymentMethod) =>
     client.put<Record<string, unknown>>(`/api/org/${id}/subscription/upgrade`, {
       new_plan: planName,

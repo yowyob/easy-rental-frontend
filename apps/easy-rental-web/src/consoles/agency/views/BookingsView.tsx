@@ -33,7 +33,7 @@ export const BookingsView = ({ userData, t, staffPermissions }: any) => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard label={t.table.title} value={rentals.filter(r => r.status !== 'COMPLETED').length} icon={<Calendar />} />
         <StatCard label={t.kpi.active} value={rentals.filter(r => r.status === 'ONGOING').length} icon={<Clock className="text-[#0528d6]"/>} />
-        <StatCard label={t.table.colRev} value={`${rentals.reduce((acc, r) => acc + (r.amountPaid || 0), 0).toLocaleString()} XAF`} icon={<CheckCircle2 className="text-green-500"/>} />
+        <StatCard label={t.table.colRev} value={`${rentals.reduce((acc, r) => acc + (r.amountPaid || 0), 0).toLocaleString()} FCFA`} icon={<CheckCircle2 className="text-green-500"/>} />
       </div>
 
       <div className="bg-white dark:bg-[#1a1d2d] p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-4">

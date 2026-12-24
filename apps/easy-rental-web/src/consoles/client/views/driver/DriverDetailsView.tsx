@@ -4,6 +4,7 @@ import {
    MessageSquareOff, ExternalLink 
 } from 'lucide-react';
 import MyCalendar from '@/consoles/client/components/MyCalendar';
+import { formatPhone } from '@pwa-easy-rental/shared-services';
 
 // --- Interfaces ---
 interface Pricing {
@@ -79,7 +80,7 @@ const DriverDetailView: React.FC<DriverDetailsProps> = ({ data }) => {
           <div className="flex flex-wrap justify-center md:justify-start gap-4 mt-3 text-gray-600 text-sm">
             <span className="flex items-center gap-1"><User size={16}/> {driver.age} ans</span>
             <span className="flex items-center gap-1 font-bold text-amber-500"><Star size={16} className="fill-current"/> {rating}</span>
-            <span className="flex items-center gap-1"><Phone size={16}/> {driver.tel}</span>
+            <span className="flex items-center gap-1"><Phone size={16}/> {formatPhone(driver.tel)}</span>
           </div>
         </div>
         <div className="bg-blue-600 text-white p-4 rounded-xl text-center min-w-[150px]">
@@ -120,7 +121,7 @@ const DriverDetailView: React.FC<DriverDetailsProps> = ({ data }) => {
         <Star size={14} className="fill-current"/> {rating}
       </span>
       <span className="flex items-center gap-1">
-        <Phone size={14} className="text-blue-500"/> {driver.tel}
+        <Phone size={14} className="text-blue-500"/> {formatPhone(driver.tel)}
       </span>
     </div>
 

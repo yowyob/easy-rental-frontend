@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { authService, clearAuthSession, initAuthSessionWatcher, getStoredToken, markFirstUsageDone } from '@pwa-easy-rental/shared-services';
+import { authService, clearAuthSession, initAuthSessionWatcher, getStoredToken, markFirstUsageDone, ownerOnboardingService } from '@pwa-easy-rental/shared-services';
+import type { OwnerOnboardingStatus } from '@pwa-easy-rental/shared-services';
 import { PlatformFeedbackPrompt } from '@shared-ui/components/ui/PlatformFeedbackPrompt';
 import { SupportChatWidget } from '@pwa-easy-rental/shared-ui';
 
@@ -16,9 +17,12 @@ import { VehiclesView } from '../views/VehiclesView';
 import { VehicleCategoriesView } from '../views/VehicleCategoriesView';
 import { SubscriptionView } from '../views/SubscriptionView';
 import { ProfileView } from '../views/ProfileView';
+import { OrganizationSettingsView } from '../views/OrganizationSettingsView';
 import { NotificationsView } from '../views/NotificationsView';
 import { OnboardingStepper } from '../components/OnboardingStepper';
+import { OwnerOnboardingWizard } from '../components/OwnerOnboardingWizard';
 import { GovernanceBanner } from '../components/GovernanceBanner';
+import { RentalAuthorizationBanner } from '../components/RentalAuthorizationBanner';
 import { ReservationsView } from '../views/ReservationsView';
 import { RentalsView } from '../views/RentalsView';
 import { TransactionsView } from '../views/TransactionsView';
@@ -47,6 +51,10 @@ export default function OrganisationDashboard() {
   const [isOnboarded, setIsOnboarded] = useState(false);
   const [userData, setUserData] = useState<any>(null);
   const [orgData, setOrgData] = useState<any>(null);
+  // Inscription propriétaire (Kernel) en cours : null = rien à finaliser (ou backend sans ces routes).
+  const [ownerOnboarding, setOwnerOnboarding] = useState<OwnerOnboardingStatus | null>(null);
+  // Assistant d'inscription terminé (next_step = DONE) : nom de l'organisation Yowyob qu'il a créée.
+  const [ownerWizardDone, setOwnerWizardDone] = useState<{ organizationName: string | null } | null>(null);
 
   const t = lang === 'FR' ? fr : en;
   const agencyT = lang === 'FR' ? agencyFr : agencyEn;
@@ -79,6 +87,42 @@ export default function OrganisationDashboard() {
     }
   }, []);
 
+  /**
+   * Vérifie l'état de l'inscription propriétaire. Renvoie true si l'assistant doit s'afficher
+   * (next_step != DONE). En cas d'échec (ex. backend sans ces routes), on ne bloque pas la console.
+   */
+  const checkOwnerOnboarding = useCallback(async (): Promise<boolean> => {
+    try {
+      const res = await ownerOnboardingService.getStatus();
+      if (res.ok && res.data.next_step !== 'DONE') {
+        setOwnerWizardDone(null);
+        setOwnerOnboarding(res.data);
+        return true;
+      }
+      setOwnerWizardDone(res.ok ? { organizationName: res.data.organization?.name ?? null } : null);
+      if (!res.ok) {
+        console.info('[owner-onboarding] état indisponible, console normale :', res.status, res.error);
+      }
+    } catch (e) {
+      setOwnerWizardDone(null);
+      console.info('[owner-onboarding] état indisponible, console normale :', e);
+    }
+    setOwnerOnboarding(null);
+    return false;
+  }, []);
+
+  /** Après obtention d'un jeton : assistant d'inscription si nécessaire, sinon profil organisation. */
+  const loadSession = useCallback(async (): Promise<boolean> => {
+    const needsWizard = await checkOwnerOnboarding();
+    if (needsWizard) {
+      // Le compte n'a pas forcément encore d'organisation : on n'appelle pas /api/org/auth/me.
+      setIsAuth(true);
+      setIsLoading(false);
+      return true;
+    }
+    return fetchProfile();
+  }, [checkOwnerOnboarding, fetchProfile]);
+
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: any) => { 
       e.preventDefault(); 
@@ -104,7 +148,7 @@ export default function OrganisationDashboard() {
     const token = getStoredToken();
     if (token) {
       authService.setToken(token);
-      fetchProfile();
+      loadSession();
     } else {
       setIsLoading(false);
     }
@@ -113,11 +157,13 @@ export default function OrganisationDashboard() {
       setIsAuth(false);
       setUserData(null);
       setOrgData(null);
+      setOwnerOnboarding(null);
       alert('Session expirée. Reconnectez-vous.');
     });
 
     const onSessionExpired = () => {
       setIsAuth(false);
+      setOwnerOnboarding(null);
       setUserData(null);
       setOrgData(null);
     };
@@ -128,42 +174,29 @@ export default function OrganisationDashboard() {
       window.removeEventListener('auth:session-expired', onSessionExpired);
       stopWatcher();
     };
-  }, [fetchProfile]);
+  }, [loadSession]);
 
   const persistTokenAndFetchProfile = async (token: string) => {
     authService.setToken(token);
-    return fetchProfile();
+    return loadSession();
   };
 
   const handleAuthAction = async (
-    isSignUp: boolean,
+    _isSignUp: boolean,
     form: any,
     mfa?: { token: string; code: string }
   ): Promise<boolean | { mfaRequired: true; mfaToken: string; mfaChannel?: string } | { error: string }> => {
     try {
       if (mfa) {
         const mfaRes = await authService.confirmMfa(mfa.token, mfa.code);
-        if (mfaRes.ok) {
+        if ('ok' in mfaRes && mfaRes.ok) {
           return await persistTokenAndFetchProfile(mfaRes.token);
         }
-        return { error: 'Code MFA invalide' };
+        return { error: ('error' in mfaRes && mfaRes.error) || 'Code MFA invalide' };
       }
 
-      if (isSignUp) {
-        const regRes = await authService.registerOrg(form);
-        if (!regRes.ok) {
-          const apiMessage = (regRes.data as { message?: string })?.message ?? '';
-          // Cas email non vérifié : message user-friendly, pas de tentative de login
-          if (apiMessage.includes('EMAIL_NOT_VERIFIED') || apiMessage.toLowerCase().includes('not verified')) {
-            return {
-              error: "Compte créé avec succès. Un email de vérification vient d'être envoyé — "
-                + 'consultez votre boîte mail (et vos spams) puis revenez vous connecter.',
-            };
-          }
-          return { error: apiMessage || 'Inscription impossible. Vérifiez vos informations.' };
-        }
-      }
-
+      // L'inscription passe désormais par OwnerSignupForm (POST /auth/owner/signup) :
+      // ce gestionnaire ne fait plus que la connexion.
       const loginRes = await authService.login({ email: form.email, password: form.password });
       if ('mfaRequired' in loginRes && loginRes.mfaRequired) {
         return {
@@ -172,7 +205,7 @@ export default function OrganisationDashboard() {
           mfaChannel: loginRes.mfaChannel,
         };
       }
-      if (loginRes.ok) {
+      if ('ok' in loginRes && loginRes.ok) {
         const profileOk = await persistTokenAndFetchProfile(loginRes.token);
         if (!profileOk) {
           return {
@@ -181,11 +214,10 @@ export default function OrganisationDashboard() {
         }
         return true;
       }
-      const loginErr = loginRes.error || '';
-      if (isSignUp && (loginErr.includes('EMAIL_NOT_VERIFIED') || loginErr.toLowerCase().includes('not verified'))) {
+      const loginErr = ('error' in loginRes && loginRes.error) || '';
+      if (authService.isEmailVerificationError(loginErr)) {
         return {
-          error: "Compte créé avec succès. Un email de vérification vient d'être envoyé — "
-            + 'consultez votre boîte mail (et vos spams) puis revenez vous connecter.',
+          error: 'Email non vérifié : cliquez sur le lien reçu par email (pensez aux spams), puis reconnectez-vous.',
         };
       }
       return { error: loginErr || 'Connexion impossible. Vérifiez email et mot de passe.' };
@@ -235,12 +267,32 @@ export default function OrganisationDashboard() {
     <AuthView onAuth={handleAuthAction} lang={lang} setLang={handleSetLang} darkMode={darkMode} toggleTheme={toggleTheme} t={t} />
   );
 
-  if (!isOnboarded) return (
+  if (ownerOnboarding) return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#f4f7fe] dark:bg-[#080b14] p-6">
+      <OwnerOnboardingWizard
+        initialStatus={ownerOnboarding}
+        onDone={() => {
+          setOwnerWizardDone({ organizationName: ownerOnboarding.organization?.name ?? null });
+          setOwnerOnboarding(null);
+          setIsLoading(true);
+          fetchProfile();
+        }}
+        onLogout={() => { clearAuthSession(); window.location.reload(); }}
+        t={t}
+      />
+    </div>
+  );
+
+  // Assistant d'inscription terminé : l'organisation Yowyob existe déjà. Si sa fiche locale est là,
+  // rien d'indispensable ne manque (console directement) ; sinon l'ancien écran ne sert plus qu'à
+  // compléter le profil local, sans redemander le nom (voir OnboardingStepper.localProfileOnly).
+  if (!isOnboarded && !(ownerWizardDone && orgData)) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#f4f7fe] dark:bg-[#080b14] p-6">
       <OnboardingStepper
         orgId={orgData?.id}
-        initialName={orgData?.name}
+        initialName={orgData?.name || ownerWizardDone?.organizationName}
         initialOrg={orgData}
+        localProfileOnly={Boolean(ownerWizardDone)}
         userEmail={userData?.email}
         onComplete={() => { setIsOnboarded(true); fetchProfile(); }} 
         onLogout={() => { clearAuthSession(); window.location.reload(); }} 
@@ -280,6 +332,13 @@ export default function OrganisationDashboard() {
         <div className="flex-1 overflow-y-auto p-4 md:p-10 bg-[#f4f7fe] dark:bg-[#0f1323] custom-scrollbar text-left">
           <div className="max-w-[1600px] mx-auto">
             <GovernanceBanner orgData={orgData} />
+            {currentView === 'DASHBOARD' && (
+              <RentalAuthorizationBanner
+                organizationId={orgData?.id}
+                onOpenSettings={() => setCurrentView('SETTINGS')}
+                texts={t.rentalAuthorization}
+              />
+            )}
             {currentView === 'DASHBOARD' && <DashboardView orgData={orgData} t={t} />}
 
             {currentView === 'RESERVATIONS' && (
@@ -309,12 +368,13 @@ export default function OrganisationDashboard() {
               <UpgradeToCompanyView />
             )}
 
-            {currentView === 'AGENCIES' && <AgenciesView orgData={orgData} setCurrentView={setCurrentView} t={t} />}
+            {currentView === 'AGENCIES' && <AgenciesView orgData={orgData} userData={userData} setCurrentView={setCurrentView} t={t} />}
             {currentView === 'ROLES' && <RolesView orgData={orgData} t={t} />}
             {currentView === 'STAFF' && <StaffView orgData={orgData} t={t} />}
             {currentView === 'CATEGORIES' && <VehicleCategoriesView orgData={orgData} t={t} />}
             {currentView === 'SUBSCRIPTION' && <SubscriptionView orgData={orgData} t={t} />}
-            {currentView === 'PROFILE' && <ProfileView orgData={orgData} userData={userData} onUpdate={fetchProfile} t={t} />}
+            {currentView === 'PROFILE' && <ProfileView orgData={orgData} userData={userData} onUpdate={fetchProfile} onOpenSettings={() => setCurrentView('SETTINGS')} t={t} />}
+            {currentView === 'SETTINGS' && <OrganizationSettingsView key={orgData?.id} orgData={orgData} onSaved={fetchProfile} t={t} />}
             {currentView === 'NOTIFICATIONS' && <NotificationsView orgId={orgData?.id} t={t} />}
           </div>
         </div>

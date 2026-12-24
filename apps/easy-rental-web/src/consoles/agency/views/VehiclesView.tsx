@@ -40,26 +40,13 @@ export const VehiclesView = ({ userData, t, staffPermissions }: { userData: any,
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  // Données déjà contrôlées et converties par le formulaire (validateVehicleForm + buildVehicleSubmitData).
+  // À la création, le prix par jour part avec le véhicule : il est publié au catalogue directement.
   const handleSubmit = async (formData: any) => {
     setModalLoading(true);
     setBackendError(null);
     try {
-      const payload = {
-        ...formData,
-        agencyId: userData.agencyId,
-        kilometrage: Number(formData.kilometrage || 0),
-        places: Number(formData.places || 5),
-        engineDetails: {
-          ...formData.engineDetails,
-          horsepower: Number(formData.engineDetails?.horsepower || 0),
-          capacity: Number(formData.engineDetails?.capacity || 0)
-        },
-        yearProduction: formData.yearProduction ? new Date(formData.yearProduction).toISOString() : new Date().toISOString(),
-        insuranceDetails: {
-          ...formData.insuranceDetails,
-          expiry: formData.insuranceDetails?.expiry ? new Date(formData.insuranceDetails.expiry).toISOString() : new Date().toISOString()
-        }
-      };
+      const payload = { ...formData, agencyId: userData.agencyId };
 
       const res = editingVehicle 
         ? await vehicleService.updateVehicle(editingVehicle.id, payload)
@@ -135,6 +122,9 @@ export const VehiclesView = ({ userData, t, staffPermissions }: { userData: any,
     if (res.ok) loadData();
   };
 
+  // Mémorisé : un nouvel objet à chaque rendu réinitialisait le formulaire (saisie perdue en cas d'erreur).
+  const formInitialData = useMemo(() => buildVehicleFormInitialData(editingVehicle), [editingVehicle]);
+
   const filteredVehicles = useMemo(() => vehicles.filter(v => 
     `${v.brand} ${v.model} ${v.licencePlate}`.toLowerCase().includes(searchTerm.toLowerCase())
   ), [vehicles, searchTerm]);
@@ -203,7 +193,7 @@ export const VehiclesView = ({ userData, t, staffPermissions }: { userData: any,
           backendError={backendError}
           editingVehicle={editingVehicle}
           categories={categories}
-          initialData={buildVehicleFormInitialData(editingVehicle)}
+          initialData={formInitialData}
           onClose={() => setActiveModal(null)}
           onSubmit={handleSubmit}
           modalLoading={modalLoading}

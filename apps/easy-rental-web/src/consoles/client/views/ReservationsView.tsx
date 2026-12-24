@@ -191,7 +191,7 @@ export const MyReservationsView = ({ userData, onNavigateToCatalog, lang = 'FR' 
 
                   <div className="flex justify-between items-center">
                     <p className={`${selectedRes ? 'text-sm' : 'text-lg'} font-black text-slate-800`}>
-                      {res?.totalAmount?.toLocaleString('fr-FR')} <span className="text-[10px] opacity-40">XAF</span>
+                      {res?.totalAmount?.toLocaleString('fr-FR')} <span className="text-[10px] opacity-40">FCFA</span>
                     </p>
                     <ChevronRight size={16} className={`text-slate-300 ${selectedId === res.id ? 'rotate-90 text-[#0528d6]' : ''}`} />
                   </div>

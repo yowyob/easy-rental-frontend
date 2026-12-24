@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import React from 'react';
-import { Check, Loader2, Zap, ShieldCheck, MessageSquare, LayoutGrid, Car } from 'lucide-react';
+import { Check, Loader2, Zap, LayoutGrid, Car, UserCheck, Users } from 'lucide-react';
 
 export const PlanCard = ({ plan, isCurrent, onSelect, loading, t }: any) => {
   const isYearly = plan.billingPeriod === 'YEARLY';
@@ -13,7 +13,7 @@ export const PlanCard = ({ plan, isCurrent, onSelect, loading, t }: any) => {
     ${isCurrent ? 'border-[#0528d6] shadow-2xl scale-[1.02] z-10' : 'border-slate-100 dark:border-slate-800 hover:border-blue-200'}
   `}>
     {isCurrent && (
-      <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#0528d6] text-white px-5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-xl italic">
+      <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#0528d6] text-white px-5 py-1.5 rounded-full text-xs font-black uppercase tracking-[0.2em] shadow-xl italic">
         {t.subscription.activePlanBadge}
       </div>
     )}
@@ -29,16 +29,16 @@ export const PlanCard = ({ plan, isCurrent, onSelect, loading, t }: any) => {
           {plan.price.toLocaleString()}
         </span>
         <span className="text-xs font-black text-slate-400 uppercase italic ml-1">
-          XAF {isFree ? '' : isYearly ? t.subscription.perYear : t.subscription.perMonth}
+          FCFA {isFree ? '' : isYearly ? t.subscription.perYear : t.subscription.perMonth}
         </span>
       </div>
       {isYearly && (
-        <p className="text-[10px] font-bold text-slate-500 italic">
-          ≈ {plan.monthlyEquivalentPrice.toLocaleString()} XAF {t.subscription.perMonthEquivalent}
+        <p className="text-xs font-bold text-slate-500 italic">
+          ≈ {plan.monthlyEquivalentPrice.toLocaleString()} FCFA {t.subscription.perMonthEquivalent}
         </p>
       )}
       {!isFree && plan.durationDays > 0 && (
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+        <p className="text-xs font-black uppercase tracking-widest text-slate-400">
           {plan.durationDays} {t.subscription.daysActive}
         </p>
       )}
@@ -47,8 +47,9 @@ export const PlanCard = ({ plan, isCurrent, onSelect, loading, t }: any) => {
     <ul className="flex-1 space-y-5 mb-10">
       <FeatureItem icon={<LayoutGrid size={16}/>} label={`${plan.maxAgencies} ${t.subscription.quotas.agencies}`} active={true} />
       <FeatureItem icon={<Car size={16}/>} label={`${plan.maxVehicles} ${t.subscription.quotas.vehicles}`} active={true} />
-      <FeatureItem icon={<ShieldCheck size={16}/>} label={t.subscription.quotas.geofencing} active={plan.hasGeofencing} />
-      <FeatureItem icon={<MessageSquare size={16}/>} label={t.subscription.quotas.chat} active={plan.hasChat} />
+      {/* Quotas réellement appliqués (géofencing et chat retirés : contrôlés nulle part). */}
+      <FeatureItem icon={<UserCheck size={16}/>} label={`${plan.maxDrivers} ${t.subscription.quotas.drivers}`} active={true} />
+      <FeatureItem icon={<Users size={16}/>} label={`${plan.maxUsers} ${t.subscription.quotas.users}`} active={true} />
     </ul>
 
     {!isCurrent ? (
@@ -60,7 +61,7 @@ export const PlanCard = ({ plan, isCurrent, onSelect, loading, t }: any) => {
         {loading ? <Loader2 className="animate-spin size-4" /> : <><Zap size={16}/> {t.subscription.subscribeBtn}</>}
       </button>
     ) : (
-      <div className="w-full py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-400 font-black text-[10px] uppercase text-center border border-slate-100 dark:border-slate-700 italic tracking-[0.2em] shadow-inner">
+      <div className="w-full py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-400 font-black text-xs uppercase text-center border border-slate-100 dark:border-slate-700 italic tracking-[0.2em] shadow-inner">
         {t.subscription.alreadyInUse}
       </div>
     )}

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import React, { useEffect, useState } from 'react';
-import { driverService, vehicleService } from '@pwa-easy-rental/shared-services';
+import { driverService, vehicleService, formatPhone } from '@pwa-easy-rental/shared-services';
 import { VehicleDetailsBody } from '@pwa-easy-rental/shared-ui';
 import { X, Loader2, DollarSign, Calendar, Clock, MessageSquare, Star, Phone, User, BadgeCheck, FileText, ShieldCheck, Award, IdCard } from 'lucide-react';
 import { formatScheduleDate } from '@pwa-easy-rental/shared-services';
@@ -121,7 +121,7 @@ export const ResourceDetailsModal = ({ resourceId, type, onClose, t }: ResourceD
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div className="flex items-center gap-2 font-bold text-slate-600 dark:text-slate-300 italic">
-                        <Phone size={13} className="text-[#0528d6]" /> {details.driver?.tel || '—'}
+                        <Phone size={13} className="text-[#0528d6]" /> {formatPhone(details.driver?.tel) || '—'}
                       </div>
                       <div className="flex items-center gap-2 font-bold text-slate-600 dark:text-slate-300 italic">
                         <User size={13} className="text-[#0528d6]" />
@@ -220,15 +220,15 @@ export const ResourceDetailsModal = ({ resourceId, type, onClose, t }: ResourceD
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border text-center">
                       <p className="text-[9px] font-black text-slate-400 uppercase mb-1 italic">{t.driverStatus.pricePerHour}</p>
-                      <p className="text-lg font-black text-[#0528d6] italic">{formatPrice(driverPricing?.pricePerHour)} XAF</p>
+                      <p className="text-lg font-black text-[#0528d6] italic">{formatPrice(driverPricing?.pricePerHour)} FCFA</p>
                     </div>
                     <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border text-center">
                       <p className="text-[9px] font-black text-slate-400 uppercase mb-1 italic">{t.driverStatus.pricePerDay}</p>
-                      <p className="text-lg font-black text-[#0528d6] italic">{formatPrice(driverPricing?.pricePerDay)} XAF</p>
+                      <p className="text-lg font-black text-[#0528d6] italic">{formatPrice(driverPricing?.pricePerDay)} FCFA</p>
                     </div>
                     <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border text-center">
                       <p className="text-[9px] font-black text-slate-400 uppercase mb-1 italic">{t.driverStatus.pricePerMonth}</p>
-                      <p className="text-lg font-black text-[#0528d6] italic">{formatPrice(driverPricing?.pricePerMonth)} XAF</p>
+                      <p className="text-lg font-black text-[#0528d6] italic">{formatPrice(driverPricing?.pricePerMonth)} FCFA</p>
                     </div>
                   </div>
                 </section>

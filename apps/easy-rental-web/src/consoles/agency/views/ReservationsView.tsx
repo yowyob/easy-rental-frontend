@@ -10,7 +10,7 @@ import { RentalDetailsModal } from './rentals/RentalDetailsModal';
 import { hasPermission } from '../utils/permissions';
 import { Portal } from '../components/Portal';
 
-export const ReservationsView = ({ userData, t, staffPermissions }: any) => {
+export const ReservationsView = ({ userData, t, staffPermissions, isDriverBookingRequired = false }: any) => {
   const [reservations, setReservations] = useState<any[]>([]);
   const [history, setHistory] = useState<any[]>([]);
   const [listTab, setListTab] = useState<'ACTIVE' | 'HISTORY'>('ACTIVE');
@@ -199,7 +199,7 @@ export const ReservationsView = ({ userData, t, staffPermissions }: any) => {
           t={t} 
           vehicles={resources.vehicles}
           agencyId={userData.agencyId}
-          isDriverRequired={true} 
+          isDriverRequired={Boolean(isDriverBookingRequired)}
           onClose={() => { setActiveModal(null); setFormError(null); }} 
           onSubmit={async (d: any) => {
             setFormLoading(true);

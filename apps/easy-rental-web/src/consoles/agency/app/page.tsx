@@ -67,6 +67,10 @@ export default function AgencyDashboard() {
   const [agencyData, setAgencyData] = useState<any>(null);
   const [parentOrg, setParentOrg] = useState<any>(null);
   const [stats, setStats] = useState({ vehicles: 0, drivers: 0 });
+  // Réglage de l'organisation « chauffeur obligatoire » (réponse brute snake_case ; défaut = celui de la base : false).
+  const isDriverBookingRequired = Boolean(
+    parentOrg?.is_driver_booking_required ?? parentOrg?.isDriverBookingRequired ?? false
+  );
   const [initError, setInitError] = useState<string>('');
 
   // --- FONCTION DE CHARGEMENT DU CONTEXTE ---
@@ -241,11 +245,11 @@ export default function AgencyDashboard() {
             )}
 
             {currentView === 'RESERVATIONS' && hasPermission(userData, staffPermissions, 'rental:list') && (
-                <ReservationsView userData={userData} staffPermissions={staffPermissions} t={t} />
+                <ReservationsView userData={userData} staffPermissions={staffPermissions} isDriverBookingRequired={isDriverBookingRequired} t={t} />
             )}
 
             {currentView === 'RENTALS' && hasPermission(userData, staffPermissions, 'rental:list') && (
-                <RentalsView userData={userData} staffPermissions={staffPermissions} t={t} />
+                <RentalsView userData={userData} staffPermissions={staffPermissions} isDriverBookingRequired={isDriverBookingRequired} t={t} />
             )}
 
             {currentView === 'INSPECTIONS' && hasPermission(userData, staffPermissions, 'rental:list') && (

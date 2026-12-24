@@ -18,6 +18,7 @@ import { PlatformStatsView } from '../views/PlatformStatsView';
 import { AuditLogView } from '../views/AuditLogView';
 import { BillingView } from '../views/BillingView';
 import { ChatAuditView } from '../views/ChatAuditView';
+import { KernelSessionView } from '../views/KernelSessionView';
 import { AdminSidebar, type AdminTab } from '../components/AdminSidebar';
 import { AdminHeader } from '../components/AdminHeader';
 import { StatCard } from '../components/StatCard';
@@ -239,6 +240,7 @@ export default function AdminConsole() {
             {tab === 'AUDIT' && <AuditLogView />}
             {tab === 'BILLING' && <BillingView />}
             {tab === 'CHAT' && <ChatAuditView />}
+            {tab === 'KERNEL' && <KernelSessionView />}
           </div>
         </div>
       </main>

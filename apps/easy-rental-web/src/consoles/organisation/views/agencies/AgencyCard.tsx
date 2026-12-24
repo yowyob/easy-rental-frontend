@@ -2,13 +2,19 @@
 'use client';
 import React from 'react';
 import { MapPin, Phone, Mail, Trash2, Edit3, Info, Clock, BarChart3 } from 'lucide-react';
+import { resolveMediaDisplayUrl, formatPhone } from '@pwa-easy-rental/shared-services';
 
-export const AgencyCard = ({ agency, onEdit, onDelete, onView, t }: any) => (
+export const AgencyCard = ({ agency, orgData, onEdit, onDelete, onView, t }: any) => {
+  // Replis d'affichage : logo et email de l'organisation quand l'agence n'a pas les siens.
+  const logoUrl = agency.logoUrl || orgData?.logoUrl;
+  const email = agency.email || orgData?.email;
+  return (
+
   <div className="bg-white dark:bg-[#1a1d2d] rounded-[2.5rem] p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group flex flex-col h-full text-left">
     <div className="flex justify-between items-start mb-6">
       <div className="flex items-center gap-4 flex-1 min-w-0 pr-4">
         <div className="w-16 h-16 rounded-2xl bg-[#0528d6] text-white flex items-center justify-center font-black text-2xl italic shadow-lg shadow-blue-600/20 shrink-0 overflow-hidden border-2 border-slate-100 dark:border-slate-700">
-          {agency.logoUrl ? <img src={agency.logoUrl} alt="logo" className="w-full h-full object-cover"/> : agency.name.charAt(0).toUpperCase()}
+          {logoUrl ? <img src={resolveMediaDisplayUrl(logoUrl)} alt="logo" className="w-full h-full object-cover"/> : agency.name.charAt(0).toUpperCase()}
         </div>
         <div className="overflow-hidden min-w-0 flex-1">
           <h4 className="text-lg font-black text-slate-900 dark:text-white leading-tight  italic tracking-tighter truncate" title={agency.name}>
@@ -43,11 +49,11 @@ export const AgencyCard = ({ agency, onEdit, onDelete, onView, t }: any) => (
     <div className="space-y-3 mb-8 pt-4 border-t border-slate-50 dark:border-slate-800">
       <div className="flex items-center gap-3 text-xs font-bold text-slate-600 dark:text-slate-400 italic overflow-hidden">
         <Mail size={14} className="text-slate-300 dark:text-slate-600 shrink-0" /> 
-        <span className="truncate">{agency.email || '—'}</span>
+        <span className="truncate">{email || '—'}</span>
       </div>
       <div className="flex items-center gap-3 text-xs font-bold text-slate-600 dark:text-slate-400 italic overflow-hidden">
         <Phone size={14} className="text-slate-300 dark:text-slate-600 shrink-0" /> 
-        <span className="truncate">{agency.phone || '—'}</span>
+        <span className="truncate">{formatPhone(agency.phone) || '—'}</span>
       </div>
       <div className="flex items-center justify-between gap-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase italic">
@@ -55,7 +61,7 @@ export const AgencyCard = ({ agency, onEdit, onDelete, onView, t }: any) => (
           {t.agencies.revenue ?? 'Revenu'}
         </div>
         <span className="text-sm font-black text-green-600 dark:text-green-400 italic">
-          {Number(agency.monthlyRevenue ?? 0).toLocaleString()} XAF
+          {Number(agency.monthlyRevenue ?? 0).toLocaleString()} FCFA
         </span>
       </div>
     </div>
@@ -67,3 +73,4 @@ export const AgencyCard = ({ agency, onEdit, onDelete, onView, t }: any) => (
     </div>
   </div>
 );
+};

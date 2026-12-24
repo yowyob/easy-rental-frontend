@@ -12,6 +12,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   MESSAGES: 'Messagerie support',
   REVIEWS: 'Modération des avis',
   AUDIT: 'Journal d\'audit',
+  KERNEL: 'Connexion Kernel',
 };
 
 type AdminHeaderProps = {

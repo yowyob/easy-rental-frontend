@@ -7,16 +7,32 @@ import {
   Zap, BarChart3, Clock, Globe2,
   Download, Edit3, Save, X, Lock, Loader2
 } from 'lucide-react';
-import { authService } from '@pwa-easy-rental/shared-services';
+import { authService, formatPhone } from '@pwa-easy-rental/shared-services';
 
 interface ProfileViewProps {
   userData: any;
   orgData: any;
   onUpdate: () => void;
+  /** Ouvre « Paramètres de l'organisation » (modification du profil de l'organisation). */
+  onOpenSettings?: () => void;
   t: any;
 }
 
-export const ProfileView = ({ userData, orgData, onUpdate, t }: ProfileViewProps) => {
+
+/** Rôle affiché : « Propriétaire » plutôt que le code interne « ORGANIZATION ». */
+const roleLabel = (role?: string, accountType?: string, lang?: 'FR' | 'EN'): string => {
+  const en = lang === 'EN';
+  const key = String(role ?? '').toUpperCase();
+  if (key === 'ORGANIZATION') {
+    if (String(accountType ?? '').toUpperCase() === 'FREELANCE') return en ? 'Freelance owner' : 'Propriétaire freelance';
+    return en ? 'Owner' : 'Propriétaire';
+  }
+  if (key === 'AGENCY' || key === 'AGENCY_MANAGER') return en ? 'Agency manager' : "Gérant d'agence";
+  if (key === 'ADMIN') return en ? 'Administrator' : 'Administrateur';
+  return role ?? '';
+};
+
+export const ProfileView = ({ userData, orgData, onUpdate, onOpenSettings, t }: ProfileViewProps) => {
   const [editProfileMode, setEditProfileMode] = useState(false);
   const [editPasswordMode, setEditPasswordMode] = useState(false);
   
@@ -97,11 +113,11 @@ export const ProfileView = ({ userData, orgData, onUpdate, t }: ProfileViewProps
             {orgData.isVerified && <ShieldCheck className="text-blue-500" size={24} />}
           </div>
           <p className="text-slate-500 dark:text-slate-400 font-medium  text-xs tracking-widest mb-4">
-            {userData.role} — <span className="font-black">{orgData.name}</span>
+            {roleLabel(userData.role, userData.accountType ?? userData.account_type, t?.lang)} — <span className="font-black">{orgData.name}</span>
           </p>
           <div className="flex flex-wrap justify-center md:justify-start gap-6 text-sm font-bold text-slate-400">
              <span className="flex items-center gap-2 italic"><Mail size={16} className="text-[#0528d6]"/> {userData.email}</span>
-             <span className="flex items-center gap-2 italic"><Clock size={16} className="text-[#0528d6]"/> {t.profile.hiredAt} {(() => { const d = userData.hiredAt ? new Date(userData.hiredAt) : null; return d && !isNaN(d.getTime()) ? d.toLocaleDateString() : '—'; })()}</span>
+             <span className="flex items-center gap-2 italic"><Clock size={16} className="text-[#0528d6]"/> {t.profile.hiredAt} {(() => { const raw = userData.hiredAt ?? userData.hired_at; const d = raw ? new Date(raw) : null; return d && !isNaN(d.getTime()) ? d.toLocaleDateString() : '—'; })()}</span>
           </div>
         </div>
       </div>
@@ -189,7 +205,18 @@ export const ProfileView = ({ userData, orgData, onUpdate, t }: ProfileViewProps
 
           {/* IDENTITÉ & DESCRIPTION */}
           <section className="bg-white dark:bg-[#1a1d2d] rounded-[2.5rem] p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <SectionTitle icon={<Building2 />} title={t.profile.orgIdentity} />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <SectionTitle icon={<Building2 />} title={t.profile.orgIdentity} />
+              {onOpenSettings && (
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-blue-100 dark:border-blue-900/40 text-xs font-bold text-[#0528d6] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/30 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 transition-colors"
+                >
+                  <Edit3 size={14} aria-hidden="true" /> Modifier l’organisation
+                </button>
+              )}
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
               <DataField label={t.profile.orgName} value={orgData.name} />
               <DataField label={t.profile.website} value={orgData.website} isLink />
@@ -239,8 +266,8 @@ export const ProfileView = ({ userData, orgData, onUpdate, t }: ProfileViewProps
             <SectionTitle icon={<BarChart3 />} title={t.profile.performance} />
             <div className="space-y-6 mt-6">
               <StatItem label={t.profile.statTotalRentals} value={orgData.totalRentals} icon={<Zap />} />
-              <StatItem label={t.profile.statMonthlyRevenue} value={`${orgData.monthlyRevenue?.toLocaleString()} XAF`} icon={<BarChart3 />} />
-              <StatItem label={t.profile.statYearlyRevenue} value={`${orgData.yearlyRevenue?.toLocaleString()} XAF`} icon={<BarChart3 />} />
+              <StatItem label={t.profile.statMonthlyRevenue} value={`${orgData.monthlyRevenue?.toLocaleString()} FCFA`} icon={<BarChart3 />} />
+              <StatItem label={t.profile.statYearlyRevenue} value={`${orgData.yearlyRevenue?.toLocaleString()} FCFA`} icon={<BarChart3 />} />
             </div>
           </section>
 
@@ -259,7 +286,7 @@ export const ProfileView = ({ userData, orgData, onUpdate, t }: ProfileViewProps
           <section className="bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] p-8 border border-slate-100 dark:border-slate-800">
              <SectionTitle icon={<Globe2 />} title={t.profile.publicContact} />
              <div className="mt-4 space-y-3">
-                <p className="text-sm font-bold dark:text-white">{orgData.phone}</p>
+                <p className="text-sm font-bold dark:text-white">{formatPhone(orgData.phone)}</p>
                 <p className="text-sm font-bold text-[#0528d6]">{orgData.email}</p>
              </div>
           </section>

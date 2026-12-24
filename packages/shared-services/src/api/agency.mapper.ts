@@ -1,5 +1,5 @@
 /** Maps API snake_case agency payloads to camelCase for UI. */
-import { normalizeCmPhone } from '../utils/phone';
+import { formatPhone, normalizePhone } from '../utils/phone';
 import { dedupeById } from '../utils/dedupe';
 
 export function normalizeAgency(raw: Record<string, unknown> | null | undefined) {
@@ -86,12 +86,19 @@ export function toApiAgencyPayload(data: Record<string, unknown>): Record<string
     country: data.country ?? 'CM',
     postal_code: data.postalCode ?? data.postal_code ?? null,
     region: data.region ?? null,
-    phone: data.phone ?? null,
+    // E.164 si le numéro est valide ; sinon envoyé tel quel (le backend tranche, ancienne valeur tolérée).
+    phone: data.phone ? normalizePhone(String(data.phone), 'CM') ?? data.phone : null,
     email: data.email ?? null,
     manager_id: data.managerId ?? data.manager_id ?? null,
     latitude: data.latitude ?? null,
     longitude: data.longitude ?? null,
-    geofence_radius: geofenceKmToMeters(data.geofenceRadius ?? data.geofence_radius),
+    // « Retirer la position » : sans ce drapeau, des coordonnées null veulent dire « non modifiées ».
+    clear_location: data.clearLocation === true ? true : undefined,
+    // Plus saisi dans le formulaire agence : omis quand absent (le serveur garde la valeur, 500 m à la création).
+    geofence_radius:
+      data.geofenceRadius != null || data.geofence_radius != null
+        ? geofenceKmToMeters(data.geofenceRadius ?? data.geofence_radius)
+        : undefined,
     is_24_hours: data.is24Hours ?? data.is_24_hours ?? false,
     timezone: data.timezone ?? 'Africa/Douala',
     working_hours: data.workingHours ?? data.working_hours ?? null,
@@ -103,9 +110,20 @@ export function toApiAgencyPayload(data: Record<string, unknown>): Record<string
   };
 }
 
-/** Prepare agency record for edit form (geofence km, camelCase). */
-export function buildAgencyFormInitialData(agency?: Record<string, unknown> | null) {
+/**
+ * Prepare agency record for edit form (camelCase, sans rayon de geofencing).
+ * Création : l'email est prérempli avec l'email de l'organisation (modifiable, facultatif) et le
+ * téléphone avec celui de l'organisation, à défaut le mobile vérifié du propriétaire (modifiable).
+ */
+export function buildAgencyFormInitialData(
+  agency?: Record<string, unknown> | null,
+  org?: Record<string, unknown> | null,
+  ownerPhone?: string | null
+) {
   if (!agency) {
+    const defaultPhone = [org?.phone, ownerPhone]
+      .map((p) => (typeof p === 'string' ? normalizePhone(p, 'CM') : null))
+      .find((p): p is string => Boolean(p));
     return {
       name: '',
       description: '',
@@ -114,9 +132,10 @@ export function buildAgencyFormInitialData(agency?: Record<string, unknown> | nu
       country: 'Cameroun',
       postalCode: '',
       region: '',
-      phone: '',
-      email: '',
-      geofenceRadius: 0.5,
+      phone: defaultPhone ? formatPhone(defaultPhone) : '',
+      email: typeof org?.email === 'string' ? org.email : '',
+      latitude: null,
+      longitude: null,
       is24Hours: true,
       workingHours: '08:00-18:00',
       allowOnlineBooking: true,
@@ -125,10 +144,12 @@ export function buildAgencyFormInitialData(agency?: Record<string, unknown> | nu
     };
   }
   const normalized = normalizeAgency(agency as Record<string, unknown>);
+  // Le rayon de geofencing n'est plus édité dans le formulaire : on ne le transporte pas.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { geofenceRadius: _geofence, ...rest } = normalized ?? ({} as Record<string, unknown>);
   return {
-    ...normalized,
-    phone: normalizeCmPhone(String(normalized?.phone ?? '')),
-    geofenceRadius: geofenceMetersToKm(normalized?.geofenceRadius),
+    ...rest,
+    phone: formatPhone(String(normalized?.phone ?? '')),
   };
 }
 

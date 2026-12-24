@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { NumericInputGuard } from './NumericInputGuard';
 
 export const metadata: Metadata = {
   title: 'Easy Rental — Vehicle rental platform',
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen bg-white dark:bg-[#0f1323] transition-colors duration-300 m-0 p-0">
+        <NumericInputGuard />
         {children}
       </body>
     </html>

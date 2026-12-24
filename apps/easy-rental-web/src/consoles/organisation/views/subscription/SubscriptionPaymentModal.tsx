@@ -34,10 +34,10 @@ export const SubscriptionPaymentModal = ({
 
           <h3 className="text-2xl font-bold text-center mb-2">{t.subscription.paymentTitle}</h3>
           <p className="text-xs text-slate-400 italic text-center mb-8 tracking-widest uppercase">
-            {plan.name} — {plan.price.toLocaleString()} XAF
+            {plan.name} — {plan.price.toLocaleString()} FCFA
             {plan.billingPeriod === 'YEARLY' ? ` / ${t.subscription.perYear}` : ''}
             {plan.billingPeriod === 'YEARLY' && plan.monthlyEquivalentPrice
-              ? ` (≈ ${plan.monthlyEquivalentPrice.toLocaleString()} XAF${t.subscription.perMonthEquivalent})`
+              ? ` (≈ ${plan.monthlyEquivalentPrice.toLocaleString()} FCFA${t.subscription.perMonthEquivalent})`
               : ''}
           </p>
 

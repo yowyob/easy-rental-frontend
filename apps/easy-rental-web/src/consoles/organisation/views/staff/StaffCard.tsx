@@ -4,7 +4,7 @@ import React from 'react';
 import { Mail, Store, Shield, Edit3, Trash2, Info, CheckCircle2, UserX } from 'lucide-react';
 
 export const StaffCard = ({ staff, agencies, onEdit, onDelete, onView, t }: any) => {
-  const agencyName = agencies.find((a: any) => a.id === staff.agencyId)?.name || t.staff.noAgency || 'Siège';
+  const agencyName = agencies.find((a: any) => a.id === (staff.agencyId ?? staff.agency_id))?.name || t.staff.noAgency || 'Siège';
   
   return (
     <div className="bg-white dark:bg-[#1a1d2d] rounded-[2.5rem] p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group flex flex-col h-full text-left relative overflow-hidden">

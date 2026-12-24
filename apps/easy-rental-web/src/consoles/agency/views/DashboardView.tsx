@@ -54,7 +54,7 @@ export const DashboardView = ({ agencyData, t, setCurrentView }: any) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard label={t.kpi.inventory} value={summary.totalVehicles} icon={<Car />} />
         <StatCard label={t.kpi.drivers} value={summary.totalDrivers} icon={<Users />} />
-        <StatCard label={t.table.colRev} value={`${summary.totalRevenue?.toLocaleString()} XAF`} icon={<Wallet className="text-[#0528d6]" />} />
+        <StatCard label={t.table.colRev} value={`${summary.totalRevenue?.toLocaleString()} FCFA`} icon={<Wallet className="text-[#0528d6]" />} />
         <StatCard label={t.kpi.active} value={summary.activeRentals} icon={<CalendarCheck className="text-green-500" />} />
       </div>
 
@@ -77,7 +77,7 @@ export const DashboardView = ({ agencyData, t, setCurrentView }: any) => {
                     style={{ height: `${(v / revenueMax) * 100}%` }}
                   >
                     <div className="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 bg-slate-900 text-white text-[8px] font-bold rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-20">
-                      {v.toLocaleString()} XAF
+                      {v.toLocaleString()} FCFA
                     </div>
                   </div>
                 ))}

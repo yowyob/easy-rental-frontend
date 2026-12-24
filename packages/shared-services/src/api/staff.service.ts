@@ -28,10 +28,47 @@ function normalizeStaffInvitePayload(data: {
   };
 }
 
+type StaffFormPayload = {
+  firstname?: string;
+  lastname?: string;
+  email?: string;
+  agencyId?: string;
+  agency_id?: string;
+  posteId?: string;
+  poste_id?: string;
+  status?: string;
+};
+
+/** Ajout local d'un employé : contrat snake_case du backend (StaffRequestDTO). */
+function normalizeStaffCreatePayload(data: StaffFormPayload) {
+  return {
+    firstname: data.firstname?.trim(),
+    lastname: data.lastname?.trim(),
+    email: data.email?.trim().toLowerCase(),
+    agency_id: data.agencyId ?? data.agency_id ?? null,
+    poste_id: data.posteId ?? data.poste_id ?? null,
+  };
+}
+
+/**
+ * Modification d'un employé : contrat snake_case du backend (StaffUpdateDTO).
+ * Seuls les champs modifiables sont envoyés (pas l'email ni les champs en lecture seule).
+ */
+function normalizeStaffUpdatePayload(data: StaffFormPayload) {
+  return {
+    firstname: data.firstname?.trim(),
+    lastname: data.lastname?.trim(),
+    agency_id: data.agencyId || data.agency_id || null,
+    poste_id: data.posteId || data.poste_id || null,
+    status: data.status || null,
+  };
+}
+
 export const staffService = {
   // staff
   getStaffByOrg: (orgId: string) => client.get<any[]>(`/api/staff/org/${orgId}`),
-  addStaff: (orgId: string, data: any) => client.post<any>(`/api/staff/org/${orgId}`, data),
+  addStaff: (orgId: string, data: StaffFormPayload) =>
+    client.post<any>(`/api/staff/org/${orgId}`, normalizeStaffCreatePayload(data)),
   inviteStaff: (orgId: string, data: Parameters<typeof normalizeStaffInvitePayload>[0]) =>
     client.post<any>(`/api/staff/org/${orgId}/invite`, normalizeStaffInvitePayload(data)),
   getKernelRoles: async (orgId: string) => {
@@ -53,7 +90,8 @@ export const staffService = {
   },
   getStaffByAgency: (agencyId: string) => client.get<any[]>(`/api/staff/agency/${agencyId}`),
   getStaffDetails: (id: string) => client.get<any>(`/api/staff/${id}`),
-  updateStaff: (id: string, data: any) => client.put<any>(`/api/staff/${id}`, data),
+  updateStaff: (id: string, data: StaffFormPayload) =>
+    client.put<any>(`/api/staff/${id}`, normalizeStaffUpdatePayload(data)),
   deleteStaff: (id: string) => client.delete(`/api/staff/${id}`),
 
   // postes

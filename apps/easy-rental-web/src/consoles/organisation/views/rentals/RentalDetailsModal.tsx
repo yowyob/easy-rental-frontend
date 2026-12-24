@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, User, Phone, Banknote, Loader2, Clock, Store, AlertTriangle, Car } from 'lucide-react';
 import { Portal } from '../../components/Portal';
-import { rentalService } from '@pwa-easy-rental/shared-services';
+import { rentalService, formatPhone } from '@pwa-easy-rental/shared-services';
 
 export const RentalDetailsModal = ({ rentalId, onClose, t }: any) => {
   const [data, setData] = useState<any>(null);
@@ -107,8 +107,9 @@ export const RentalDetailsModal = ({ rentalId, onClose, t }: any) => {
                 <section className="p-7 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 space-y-4">
                     <h4 className="text-[11px] font-black uppercase text-[#0528d6] italic border-b dark:border-slate-800 pb-2 flex items-center gap-2"><User size={14}/> {t.table.customer}</h4>
                     <DataRow label={t.auth.lastname} value={rental.clientName} />
-                    <DataRow label={t.agencies.card.phone} value={rental.clientPhone} icon={<Phone size={10}/>} />
-                    <DataRow label={t.onboarding.form.legal} value={rental.cniNumber || 'N/A'} mono />
+                    <DataRow label={t.agencies.card.phone} value={formatPhone(rental.clientPhone)} icon={<Phone size={10}/>} />
+                    {rental.clientEmail && <DataRow label="Email" value={rental.clientEmail} />}
+                    <DataRow label="Pièce d'identité" value={rental.cniNumber || 'N/A'} mono />
                 </section>
 
                 <section className="p-7 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 space-y-4">
@@ -122,9 +123,9 @@ export const RentalDetailsModal = ({ rentalId, onClose, t }: any) => {
                     <Banknote size={100} className="absolute -bottom-5 -right-5 opacity-10 rotate-12"/>
                     <h4 className="text-[11px] font-black uppercase italic border-b border-white/20 pb-2 flex items-center gap-2"><Banknote size={14}/> {t.table.payment}</h4>
                     <div className="space-y-3 relative z-10">
-                        <div className="flex justify-between items-center"><span className="text-[10px] font-bold opacity-60 uppercase">{t.table.total}</span><span className="text-xl font-black">{rental.totalAmount?.toLocaleString()} XAF</span></div>
-                        <div className="flex justify-between items-center"><span className="text-[10px] font-bold opacity-60 uppercase">{t.kpi.revenue}</span><span className="text-xl font-black text-green-400">{rental.amountPaid?.toLocaleString()} XAF</span></div>
-                        <div className="flex justify-between items-center pt-2 border-t border-white/10"><span className="text-[10px] font-bold opacity-60 uppercase">{t.table.remaining}</span><span className="text-xl font-black text-orange-400">{remainingAmount.toLocaleString()} XAF</span></div>
+                        <div className="flex justify-between items-center"><span className="text-[10px] font-bold opacity-60 uppercase">{t.table.total}</span><span className="text-xl font-black">{rental.totalAmount?.toLocaleString()} FCFA</span></div>
+                        <div className="flex justify-between items-center"><span className="text-[10px] font-bold opacity-60 uppercase">{t.kpi.revenue}</span><span className="text-xl font-black text-green-400">{rental.amountPaid?.toLocaleString()} FCFA</span></div>
+                        <div className="flex justify-between items-center pt-2 border-t border-white/10"><span className="text-[10px] font-bold opacity-60 uppercase">{t.table.remaining}</span><span className="text-xl font-black text-orange-400">{remainingAmount.toLocaleString()} FCFA</span></div>
                     </div>
                 </section>
             </div>
@@ -150,7 +151,7 @@ export const RentalDetailsModal = ({ rentalId, onClose, t }: any) => {
                         {driver ? (
                             <>
                                 <h4 className="text-xl md:text-2xl font-black italic uppercase text-slate-800 dark:text-white leading-none">{driver.firstname} {driver.lastname}</h4>
-                                <p className="mt-3 text-xs md:text-sm font-bold text-slate-400 italic flex items-center gap-2"><Phone size={12}/> {driver.tel}</p>
+                                <p className="mt-3 text-xs md:text-sm font-bold text-slate-400 italic flex items-center gap-2"><Phone size={12}/> {formatPhone(driver.tel)}</p>
                             </>
                         ) : <p className="text-xs md:text-sm font-black text-slate-500 uppercase italic">{t.staff.noPoste}</p>}
                     </div>
@@ -165,7 +166,7 @@ export const RentalDetailsModal = ({ rentalId, onClose, t }: any) => {
 
 const DataRow = ({ label, value, icon, mono }: any) => (
     <div className="flex justify-between items-center gap-4">
-        <span className="text-[10px] font-black uppercase italic tracking-widest text-slate-400 whitespace-nowrap">{label}</span>
+        <span className="text-xs font-black uppercase italic tracking-widest text-slate-500 whitespace-nowrap">{label}</span>
         <div className="flex items-center gap-2 overflow-hidden italic">
             {icon && <span className="text-[#0528d6]">{icon}</span>}
             <span className={`text-sm font-black text-slate-800 dark:text-slate-100 truncate ${mono ? 'font-mono' : ''}`}>{value || '---'}</span>

@@ -85,7 +85,7 @@ export const authService = {
     if (message?.includes('timed out') || message?.includes('timeout') || message?.includes('KERNEL_TIMEOUT')) {
       return {
         ok: false,
-        error: 'Connexion au kernel trop lente. Réessayez dans quelques secondes (réseau vers kernel-core.yowyob.com).',
+        error: 'Connexion au kernel trop lente. Réessayez dans quelques secondes (réseau vers kernel-core-dev.yowyob.com).',
       };
     }
     if (res.status === 403) {
@@ -116,23 +116,33 @@ export const authService = {
     return message.includes('EMAIL_NOT_VERIFIED') || lower.includes('not verified');
   },
   confirmMfa: async (mfaToken: string, code: string): Promise<LoginResult> => {
-    const res = await client.post<any>('/auth/login/mfa/confirm', { mfaToken, code });
+    const res = await client.post<any>('/auth/login/mfa/confirm', { mfa_token: mfaToken, code });
     if (res.ok && res.data?.token) {
       persistAuthToken(res.data.token);
       return { ok: true, token: res.data.token };
     }
     return { ok: false, error: res.data?.message || 'Code MFA invalide' };
   },
-  registerOrg: (data: any) => client.post<any>('/auth/register/organizationOwner', data),
-  registerFreelance: (data: {
-    firstname: string;
-    lastname: string;
-    email: string;
-    phone: string;
-    city: string;
-    password: string;
-    planId?: string;
-  }) => client.post<any>('/auth/register/freelance', data),
+  /**
+   * Ancienne inscription organisation (encore utilisée par apps/mfe-organisation).
+   * La console organisation d'easy-rental-web passe par ownerOnboardingService.signupOwner.
+   */
+  registerOrg: (data: {
+    firstname?: string;
+    lastname?: string;
+    email?: string;
+    password?: string;
+    orgName?: string;
+    org_name?: string;
+  }) =>
+    client.post<any>('/auth/register/organizationOwner', {
+      firstname: data.firstname,
+      lastname: data.lastname,
+      email: data.email,
+      password: data.password,
+      // Backend Jackson SNAKE_CASE expects org_name (orgName alone is ignored → null name → 400)
+      org_name: data.org_name ?? data.orgName,
+    }),
   registerClient: async (data: {
     firstname: string;
     lastname: string;
@@ -166,10 +176,15 @@ export const authService = {
     persistAuthToken(token);
     client.setAuthToken(token);
   },
-  updateProfile: (data: { firstname: string; lastname: string }) =>
+  /**
+   * `phone` (facultatif, clients) : absent = inchangé, chaîne vide = effacé, sinon numéro E.164.
+   * Il sert à préremplir les réservations du client.
+   */
+  updateProfile: (data: { firstname: string; lastname: string; phone?: string | null }) =>
     client.put<Record<string, unknown>>('/api/users/profile', {
       firstname: data.firstname,
       lastname: data.lastname,
+      ...(data.phone !== undefined ? { phone: data.phone ?? '' } : {}),
     }),
 
   updatePassword: (data: { oldPassword: string; newPassword: string }) =>

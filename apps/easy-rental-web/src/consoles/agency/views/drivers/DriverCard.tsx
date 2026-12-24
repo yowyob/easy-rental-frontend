@@ -3,6 +3,7 @@
 import React from 'react';
 import { Phone, User, Trash2, Edit3, ShieldCheck, FileText, BadgeCheck, Info, DollarSign } from 'lucide-react';
 import { hasPermission } from '../../utils/permissions';
+import { formatPhone } from '@pwa-easy-rental/shared-services';
 
 export const DriverCard = ({ driver, onEdit, onEditPricing, onViewDetails, onDelete, staffPermissions, t, userData }: any) => {
   return (
@@ -59,7 +60,7 @@ export const DriverCard = ({ driver, onEdit, onEditPricing, onViewDetails, onDel
           <div className="size-8 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 text-[#0528d6]">
             <Phone size={14} />
           </div>
-          {driver.tel}
+          {formatPhone(driver.tel)}
         </div>
         <div className="flex items-center gap-3 text-[10px] font-black text-[#0528d6] dark:text-blue-400 uppercase italic">
             <BadgeCheck size={14} /> {t.driverCard.verifiedLicense}
