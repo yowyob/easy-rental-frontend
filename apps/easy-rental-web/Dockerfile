@@ -5,7 +5,8 @@ COPY package.json package-lock.json ./
 COPY apps/easy-rental-web/package.json ./apps/easy-rental-web/
 COPY packages/shared-ui/package.json ./packages/shared-ui/
 COPY packages/shared-services/package.json ./packages/shared-services/
-RUN npm ci --workspace=@pwa-easy-rental/easy-rental-web
+# Les dépendances déclarées à la racine (date-fns…) servent aussi au front : on les installe.
+RUN npm ci --workspace=@pwa-easy-rental/easy-rental-web --include-workspace-root
 
 FROM node:20-alpine AS builder
 WORKDIR /app
